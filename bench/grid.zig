@@ -10,8 +10,8 @@ pub fn bit(i: usize) Mask {
 }
 
 pub fn Grid(w: usize, h: usize, n: usize) type {
-    if (w == 0 or h == 0 or w > 3 or h > 3 or (n != 2 and n != 3))
-        @compileError("reference grids support up to 3x3 and two or three objects");
+    if (w == 0 or h == 0 or (w > 3 and !(w == 4 and h == 1)) or h > 3 or (n != 2 and n != 3))
+        @compileError("reference grids support up to 3x3 or 4x1 and two or three objects");
     return struct {
         pub const width = w;
         pub const height = h;

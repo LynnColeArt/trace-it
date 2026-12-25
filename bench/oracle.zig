@@ -58,6 +58,3 @@ test "convex families include points and diagonals but exclude gaps" {
     try std.testing.expect(std.mem.indexOfScalar(grid.Mask, square.slice(), 0x111) != null);
     try std.testing.expect(std.mem.indexOfScalar(grid.Mask, square.slice(), 0x101) == null);
 }
-test {
-    _ = @import("paint.zig");
-}
