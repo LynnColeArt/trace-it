@@ -129,67 +129,74 @@ pub fn certify(points: []const Point, c: Cubic, tol: u16) ?u16 {
     return max;
 }
 
-const Vec = @Vector(2, f64);
-fn vec(p: Point) Vec {
-    return .{ @floatFromInt(p.x), @floatFromInt(p.y) };
-}
-fn scale(p: Vec, t: f64) Vec {
-    return p * @as(Vec, @splat(t));
-}
-fn dot(p: Vec, q: Vec) f64 {
-    return @reduce(.Add, p * q);
-}
-fn roundPoint(p: Vec) Point {
-    return .{ .x = @intFromFloat(@round(p[0])), .y = @intFromFloat(@round(p[1])) };
-}
-
 pub const Trial = struct { cubic: Cubic, split: usize };
 
-/// Least squares with endpoint tangents along the first and last sides.
-/// Only the proposal uses floating point. Acceptance uses rounded geometry.
+fn unit(d: Point) Point {
+    return .{ .x = @divExact(d.x, 1000), .y = @divExact(d.y, 1000) };
+}
+
+fn dot(a: Point, b: Point) i128 {
+    return a.x * b.x + a.y * b.y;
+}
+
+fn handle(p: Point, axis: Point, numerator: i128, det: i128) Point {
+    const length: i64 = @intCast(@divFloor(numerator + @divFloor(det, 2), det));
+    return .{ .x = p.x + axis.x * length, .y = p.y + axis.y * length };
+}
+
+/// Two tangent lengths solve a 2x2 least-squares system. Clear the common
+/// denominator n^3 before accumulating. Each Bernstein weight is < n^3/2
+/// and its sum is <= n^4/4. Thus Gram entries are <= n^7/8 and RHS entries
+/// <= 1000*n^8/4. Even a Cramer numerator fits i128 for n <= 256.
 pub fn propose(points: []const Point) Trial {
     const n = points.len - 1;
-    const p = vec(points[0]);
-    const q = vec(points[n]);
-    const u = vec(points[1]) - p;
-    const v = vec(points[n - 1]) - q;
-    var aa: f64 = 0;
-    var ab: f64 = 0;
-    var bb: f64 = 0;
-    var ap: f64 = 0;
-    var bp: f64 = 0;
+    std.debug.assert(n >= 2 and n <= limit);
+    const count: i128 = @intCast(n);
+    const p = points[0];
+    const q = points[n];
+    const u = unit(points[1].minus(p));
+    const v = unit(points[n - 1].minus(q));
+    var aa: i128 = 0;
+    var ab: i128 = 0;
+    var bb: i128 = 0;
+    var ap: i128 = 0;
+    var bp: i128 = 0;
     for (1..n) |i| {
-        const t = @as(f64, @floatFromInt(i)) / @as(f64, @floatFromInt(n));
-        const s = 1 - t;
-        const a = scale(u, 3 * s * s * t);
-        const b = scale(v, 3 * s * t * t);
-        const residual = vec(points[i]) - p - scale(q - p, t * t * (3 - 2 * t));
-        aa += dot(a, a);
-        ab += dot(a, b);
-        bb += dot(b, b);
-        ap += dot(a, residual);
-        bp += dot(b, residual);
+        const t: i128 = @intCast(i);
+        const s = count - t;
+        const a = 3 * s * s * t;
+        const b = 3 * s * t * t;
+        const r = points[i].minus(p);
+        const d = q.minus(p);
+        const den = count * count * count;
+        const blend = t * t * (3 * count - 2 * t);
+        aa += a * a;
+        ab += a * b * dot(u, v);
+        bb += b * b;
+        ap += a * (dot(r, u) * den - dot(d, u) * blend);
+        bp += b * (dot(r, v) * den - dot(d, v) * blend);
     }
     const det = aa * bb - ab * ab;
-    // A one-step elbow uses the quarter-circle handle, not an overshooting interpolation.
-    const h = if (n == 2) 0.552 else @as(f64, @floatFromInt(n)) / 3;
-    var c = Cubic{
-        .a = roundPoint(p + scale(u, if (n > 2 and det > 0) (ap * bb - bp * ab) / det else h)),
-        .b = roundPoint(q + scale(v, if (n > 2 and det > 0) (bp * aa - ap * ab) / det else h)),
+    // A one-step elbow uses a quarter-circle handle.
+    var c = if (n == 2) Cubic{
+        .a = handle(p, u, 552, 1),
+        .b = handle(q, v, 552, 1),
+    } else Cubic{
+        .a = handle(p, u, ap * bb - bp * ab, det),
+        .b = handle(q, v, bp * aa - ap * ab, det),
     };
     // Avoid introducing new extrema beside a stair.
     inline for (.{ "x", "y" }) |axis| {
-        const start = @field(points[0], axis);
-        const end = @field(points[n], axis);
-        inline for (.{ "a", "b" }) |handle| {
-            const value = &@field(@field(c, handle), axis);
+        const start = @field(p, axis);
+        const end = @field(q, axis);
+        inline for (.{ "a", "b" }) |name| {
+            const value = &@field(@field(c, name), axis);
             value.* = std.math.clamp(value.*, @min(start, end), @max(start, end));
         }
     }
     var split: usize = 1;
     // Compare lattice-knot residuals exactly. Ties go to the first knot.
     var largest: i128 = -1;
-    const count: i128 = @intCast(n);
     const ctrl = [4]Point{ points[0], c.a, c.b, points[n] };
     for (1..n) |i| {
         const value = blossom(ctrl, count, @intCast(i), 0);
@@ -230,4 +237,16 @@ pub fn chord(points: []const Point, tol: u16) ?u16 {
         if (max2 <= len2 * mid * mid) hi = mid else lo = mid + 1;
     }
     return hi;
+}
+
+test "largest trial near the coordinate limit is translation invariant" {
+    var p: [limit + 1]Point = undefined;
+    for (&p, 0..) |*v, i| v.* = .{ .x = @intCast(1000 * ((i + 1) / 2)), .y = @intCast(1000 * (i / 2)) };
+    const original = propose(&p);
+    const shift = Point{ .x = 500_000_000_000, .y = 300_000_000_000 };
+    for (&p) |*v| v.* = v.minus(shift);
+    const moved = propose(&p);
+    try std.testing.expectEqual(original.split, moved.split);
+    try std.testing.expectEqual(original.cubic.a.minus(shift), moved.cubic.a);
+    try std.testing.expectEqual(original.cubic.b.minus(shift), moved.cubic.b);
 }
