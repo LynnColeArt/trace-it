@@ -9,3 +9,15 @@ when opaque, convex shapes overlap. When several orders fit the same image,
 the tracer should preserve that ambiguity.
 
 Related project: [Relief](https://github.com/LynnColeArt/relief).
+
+## Documentation
+
+- [Research guide](docs/research.md) covers prior work, a proof for convex
+  layers, and an exhaustive 3 × 3 example.
+- [Research and implementation plan](docs/plan.md) defines the experiments,
+  Zig library milestones, and release criteria.
+- [Evaluation protocol](docs/evaluation.md) specifies the reference cases,
+  measurements, and reproducibility checks.
+
+The first implementation task is to reproduce the small-grid experiment
+with an independent reference enumerator. No tracing API is available yet.
