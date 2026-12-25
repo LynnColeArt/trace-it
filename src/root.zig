@@ -1,1 +1,6 @@
-//! Public tracing API reserved for the production implementation.
+//! Deterministic bitmap tracing primitives.
+pub const order = @import("order.zig");
+
+test {
+    _ = order;
+}
