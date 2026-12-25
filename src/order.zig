@@ -170,3 +170,25 @@ fn allocationTrial(a: Allocator) !void {
 test "allocation failures release scratch and result storage" {
     try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationTrial, .{});
 }
+
+test "three disjoint crossings form one directed cycle" {
+    const a = std.testing.allocator;
+    var result = try solve(a, a, .{ .data = &.{
+        0, 0, 0, 3,
+        1, 2, 1, 0,
+        0, 3, 0, 0,
+        0, 2, 0, 0,
+    }, .width = 4, .height = 4, .stride = 4, .objects = 3 });
+    defer result.deinit();
+    const path = result.outcome.cycle;
+    try std.testing.expectEqual(3, path.len);
+    for (path, 0..) |e, i| try std.testing.expectEqual(e.rear, path[(i + 1) % path.len].front);
+}
+
+test "background only is a valid empty DAG" {
+    const a = std.testing.allocator;
+    var result = try solve(a, a, .{ .data = &.{0}, .width = 1, .height = 1, .stride = 1, .objects = 0 });
+    defer result.deinit();
+    try result.outcome.dag.frontToBack(a, &.{});
+    try std.testing.expectEqual(0, result.visited);
+}

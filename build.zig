@@ -24,8 +24,13 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
-    // Replay imports the full reference graph, including its tests.
-    tests.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = replay_module })).step);
+    const checks = b.createModule(.{
+        .root_source_file = b.path("bench/check.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "trace_it", .module = library }},
+    });
+    tests.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = checks })).step);
     const replay = b.addRunArtifact(b.addExecutable(.{ .name = "replay", .root_module = replay_module }));
     if (b.args) |args| replay.addArgs(args);
     b.step("replay", "Show one labeled image and all feasible orders").dependOn(&replay.step);
