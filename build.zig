@@ -40,6 +40,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "subdivision-costs", .path = "bench/subdivision.zig", .description = "Measure RGB subdivision under fragmentation" },
         .{ .name = "grouping", .path = "bench/grouping.zig", .description = "Compare area and junction cues on the same visible faces" },
         .{ .name = "fit", .path = "bench/fit.zig", .description = "Compare certified SVG fits under zig-out/fit" },
+        .{ .name = "edits", .path = "bench/edits.zig", .description = "Run paired deletion and translation trials and export SVG layers" },
     }) |tool| {
         const costs = b.addExecutable(.{
             .name = tool.name,

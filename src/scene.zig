@@ -333,3 +333,27 @@ fn allocationTrial(a: Allocator) !void {
 test "completed scenes clean up partial allocations" {
     try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationTrial, .{});
 }
+
+test "reject a tangent bridge extending onto background or an unrelated object" {
+    const a = std.testing.allocator;
+    for ([_]u8{ '.', 'C' }) |top| {
+        const pattern = ".........." ++
+            "..ABBBBA.." ++
+            ".AABBBBAA." ++
+            "AAABBBBAAA";
+        var pixels: [pattern.len]sub.RGB = undefined;
+        for (pattern, 0..) |c, i| pixels[i] = @splat(if (i < 10) top else c);
+        var s = try sub.trace(a, a, .{ .data = std.mem.asBytes(&pixels), .width = 10, .height = 4, .stride = 30 });
+        defer s.deinit();
+        var search = try grouping.infer(a, a, s, .{ .background = @splat('.') });
+        defer search.deinit();
+        var result = try build(a, a, s, search, .{ .candidate = 1, .method = .tangent });
+        defer result.deinit();
+        try std.testing.expect(result.fallback == .none);
+        var rejected = false;
+        for (result.objects) |obj| {
+            if (obj.color[0] == 'A') rejected = obj.status == .rejected and obj.inferred.len == 0;
+        }
+        try std.testing.expect(rejected);
+    }
+}
