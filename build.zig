@@ -10,4 +10,10 @@ pub fn build(b: *std.Build) void {
     });
     const tests = b.step("test", "Run library and reference tests");
     tests.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = library })).step);
+    const reference = b.createModule(.{
+        .root_source_file = b.path("bench/paint.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    tests.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = reference })).step);
 }
