@@ -35,4 +35,11 @@ zig build replay -- 3x3 16
 [The T1 solver](docs/order.md) accepts known object IDs and returns a
 partial order, a background contradiction, or a witnessed cycle.
 Run `zig build order-costs -Doptimize=ReleaseSafe` to benchmark it.
-RGB segmentation and vector output remain future stages.
+
+## Trace RGB pixels
+
+[The T2 tracer](docs/subdivision.md) converts a strided RGB8 bitmap into
+four-connected faces with shared edges and oriented boundary walks.
+Run `zig build subdivision-costs -Doptimize=ReleaseSafe` for the fragmentation
+benchmark. Grouping disconnected faces into objects and exporting fitted
+SVG curves remain future stages.
