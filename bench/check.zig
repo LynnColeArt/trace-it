@@ -8,6 +8,7 @@ const expect = std.testing.expect;
 
 test {
     _ = @import("replay.zig");
+    _ = @import("topology.zig");
 }
 
 fn verifyWitness(comptime G: type, labels: G.Labels, required: []const grid.Mask, edge: order.Edge) !void {
