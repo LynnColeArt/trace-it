@@ -175,3 +175,84 @@ test "serialized holes, exact RGB and corruption detection" {
     bytes[dot + 1] = if (bytes[dot + 1] == '9') '8' else '9';
     try std.testing.expectError(error.InvalidSvg, verify(a, s, paths, bytes));
 }
+
+const scene = @import("scene.zig");
+
+pub const LayerOptions = struct {
+    edit: scene.Edit = .none,
+    /// Optional UTF-8 names indexed by object ID minus one. Empty means numeric.
+    labels: []const []const u8 = &.{},
+};
+
+fn attribute(w: *Writer, text: []const u8) !void {
+    if (!std.unicode.utf8ValidateSlice(text) or std.mem.indexOf(u8, text, "\xef\xbf\xbe") != null or std.mem.indexOf(u8, text, "\xef\xbf\xbf") != null)
+        return error.InvalidLabel;
+    for (text) |c| switch (c) {
+        0...31 => return error.InvalidLabel,
+        '&' => try w.writeAll("&amp;"),
+        '"' => try w.writeAll("&quot;"),
+        '<' => try w.writeAll("&lt;"),
+        '>' => try w.writeAll("&gt;"),
+        else => try w.writeByte(c),
+    };
+}
+
+/// Emit exact integer pixel boundaries. Edits retain object IDs and layer numbers.
+pub fn layers(a: Allocator, s: scene.Scene, options: LayerOptions) ![]u8 {
+    try options.edit.validate(s.objects.len);
+    if (options.labels.len != 0 and options.labels.len != s.objects.len) return error.InvalidLabelCount;
+    var stream = Writer.Allocating.init(a);
+    defer stream.deinit();
+    const w = &stream.writer;
+    try w.print("<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" viewBox=\"0 0 {d} {d}\" width=\"{d}\" height=\"{d}\" fill-rule=\"evenodd\">\n", .{ s.width, s.height, s.width, s.height });
+    if (s.background) |color| {
+        try w.print("<rect id=\"background\" width=\"{d}\" height=\"{d}\" fill=\"#{x}\"/>\n", .{ s.width, s.height, &color });
+    }
+    var i = s.front_to_back.len;
+    while (i > 0) {
+        i -= 1;
+        const id = s.front_to_back[i];
+        if (options.edit == .remove and options.edit.remove == id) continue;
+        const obj = s.objects[id - 1];
+        try w.print("<g id=\"object-{d}\" inkscape:groupmode=\"layer\" inkscape:label=\"Layer {d:0>2}", .{ id, i + 1 });
+        if (options.labels.len != 0 and options.labels[id - 1].len > 0) {
+            try w.writeAll(" - ");
+            try attribute(w, options.labels[id - 1]);
+        }
+        try w.writeByte('"');
+        if (options.edit == .move and options.edit.move.id == id) {
+            const move = options.edit.move;
+            try w.print(" transform=\"translate({d} {d})\"", .{ move.dx, move.dy });
+        }
+        try w.print(" data-inferred-pixels=\"{d}\">\n<path fill=\"#{x}\" d=\"", .{ obj.inferred.len, &obj.color });
+        var start = true;
+        for (obj.arcs) |arc| {
+            if (start) try w.print("M {d} {d} ", .{ arc.from.x, arc.from.y });
+            try w.print("L {d} {d} ", .{ arc.to.x, arc.to.y });
+            if (arc.close) try w.writeAll("Z ");
+            start = arc.close;
+        }
+        try w.writeAll("\"/>\n</g>\n");
+    }
+    try w.writeAll(footer);
+    return stream.toOwnedSlice();
+}
+
+test "stable group order, escaped labels, translation and deletion" {
+    const a = std.testing.allocator;
+    var s = try sub.trace(a, a, .{ .data = &.{ 255, 0, 0, 0, 0, 255, 255, 0, 0 }, .width = 3, .height = 1, .stride = 9 });
+    defer s.deinit();
+    var search = try @import("grouping.zig").infer(a, a, s, .{});
+    defer search.deinit();
+    var model = try scene.build(a, a, s, search, .{ .candidate = 1, .method = .convex });
+    defer model.deinit();
+    const moved = try layers(a, model, .{ .edit = .{ .move = .{ .id = 2, .dx = 2, .dy = -1 } }, .labels = &.{ "Red & \"rear\"", "<front>" } });
+    defer a.free(moved);
+    try std.testing.expect(std.mem.indexOf(u8, moved, "Layer 02 - Red &amp; &quot;rear&quot;").? < std.mem.indexOf(u8, moved, "Layer 01 - &lt;front&gt;").?);
+    try std.testing.expect(std.mem.indexOf(u8, moved, "translate(2 -1)") != null);
+    const deleted = try layers(a, model, .{ .edit = .{ .remove = 2 } });
+    defer a.free(deleted);
+    try std.testing.expect(std.mem.indexOf(u8, deleted, "object-2") == null);
+    try std.testing.expect(std.mem.indexOf(u8, deleted, "Layer 02") != null);
+    try std.testing.expectError(error.InvalidLabel, layers(a, model, .{ .labels = &.{ "bad\x00", "" } }));
+}

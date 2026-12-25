@@ -235,10 +235,9 @@ pub fn build(persistent: Allocator, scratch: Allocator, s: sub.Subdivision, sear
     const incoming = try Index.init(tmp, rear, n);
     const allowed = try tmp.alloc(u32, n + 1);
     @memset(allowed, 0);
-    var local = std.heap.ArenaAllocator.init(scratch);
-    defer local.deinit();
     for (objects, 1..) |*obj, id| {
-        defer _ = local.reset(.retain_capacity);
+        var local = std.heap.ArenaAllocator.init(scratch);
+        defer local.deinit();
         const t = local.allocator();
         const group = faces.get(id);
         const source = try a.alloc(u32, group.len);
