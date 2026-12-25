@@ -38,6 +38,7 @@ pub fn build(b: *std.Build) void {
     for ([_]struct { name: []const u8, path: []const u8, description: []const u8 }{
         .{ .name = "order-costs", .path = "bench/order.zig", .description = "Measure the labeled solver under hull overlap" },
         .{ .name = "subdivision-costs", .path = "bench/subdivision.zig", .description = "Measure RGB subdivision under fragmentation" },
+        .{ .name = "grouping", .path = "bench/grouping.zig", .description = "Compare area and junction cues on the same visible faces" },
     }) |tool| {
         const costs = b.addExecutable(.{
             .name = tool.name,

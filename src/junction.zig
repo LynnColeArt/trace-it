@@ -36,7 +36,9 @@ fn detect(s: sub.Subdivision, vertex: u32, arms: [3]u32) ?Junction {
         for (&cursor, 0..) |*e, i| {
             if (length > 1) {
                 const next = s.edges[e.*].next;
-                if (other(s, next) != other(s, e.*)) return null;
+                // Do not continue through a second junction, even if the
+                // same face happens to appear on both sides of that turn.
+                if (s.edges[sub.twin(next)].next != sub.twin(e.*)) return null;
                 e.* = next;
             }
             const q = s.vertices[s.edges[sub.twin(e.*)].origin];

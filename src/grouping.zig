@@ -28,6 +28,7 @@ pub const Candidate = struct {
     overlaps: []const order.Overlap,
     contradicted: u64,
     bridge_cost: u64,
+    object_count: u32,
     signals: []const Signal,
     visible_only: bool,
 
@@ -64,6 +65,12 @@ pub const Search = struct {
     pub fn deinit(self: *Search) void {
         self.arena.deinit();
         self.* = undefined;
+    }
+
+    /// A conflicted candidate is drawn as uncompleted visible pieces.
+    pub fn drawObjects(self: Search, index: usize) []const u32 {
+        const c = self.candidates[index];
+        return if (c.visible_only) self.candidates[0].objects else c.objects;
     }
 
     /// Union over all feasible order extensions in the explored partitions.
@@ -168,12 +175,15 @@ fn signalsFor(a: Allocator, tmp: Allocator, objects: []const u32, areas: []const
 // Keep the original graph untouched even when the cues conflict.
 fn conflicts(tmp: Allocator, dag: order.Graph, signals: []const Signal) !bool {
     var arcs: std.ArrayList(order.Edge) = .empty;
-    try arcs.appendSlice(tmp, dag.edges);
+
     for (signals) |s| {
         const value = s.score.combined();
-        if (value == 0) continue;
+        // A vote in the direction of an existing hull edge cannot add a cycle.
+        if (value == 0 or (value > 0 and s.score.hull > 0) or (value < 0 and s.score.hull < 0)) continue;
         try arcs.append(tmp, .{ .front = if (value > 0) s.lo else s.hi, .rear = if (value > 0) s.hi else s.lo, .x = 0, .y = 0 });
     }
+    if (arcs.items.len == 0) return false;
+    try arcs.appendSlice(tmp, dag.edges);
     const graph = try order.Graph.init(tmp, tmp, dag.first, arcs.items);
     const sorted = try tmp.alloc(usize, dag.count());
     graph.frontToBack(tmp, sorted) catch |err| switch (err) {
@@ -219,7 +229,16 @@ const Scene = struct {
         var visited: u64 = 0;
         const outcome = try order.evaluate(a, scratch, .{ .data = data, .width = scene.width, .height = data.len / scene.width, .stride = scene.width, .objects = n }, &visited, &m);
         const signals = try signalsFor(a, tmp, objects, areas, m, scene.local);
-        return .{ .objects = objects, .outcome = outcome, .contradicted = m.background_pixels, .overlaps = m.overlaps.items, .bridge_cost = cost, .signals = signals, .visible_only = outcome != .dag or try conflicts(tmp, outcome.dag, signals) };
+        return .{
+            .objects = objects,
+            .object_count = n,
+            .outcome = outcome,
+            .contradicted = m.background_pixels,
+            .overlaps = m.overlaps.items,
+            .bridge_cost = cost,
+            .signals = signals,
+            .visible_only = outcome != .dag or try conflicts(tmp, outcome.dag, signals),
+        };
     }
 };
 
@@ -243,9 +262,7 @@ fn advance(parent: []u32, first: []const u32, next: []const u32) bool {
 }
 
 fn penalty(c: Candidate) u64 {
-    var count: u32 = 0;
-    for (c.objects) |v| count = @max(count, v);
-    return @as(u64, count) * 1000 + c.bridge_cost;
+    return @as(u64, c.object_count) * 1000 + c.bridge_cost;
 }
 
 fn less(candidates: []const Candidate, i: usize, j: usize) bool {
@@ -401,4 +418,14 @@ fn trial(a: Allocator) !void {
 
 test "all allocation failure paths clean up" {
     try std.testing.checkAllAllocationFailures(std.testing.allocator, trial, .{});
+}
+
+test "budget exhaustion cannot certify even a unanimous explored comparison" {
+    const p = Possibilities{ .complete = false, .feasible = 2, .before = true };
+    try std.testing.expect(!p.forcedBefore());
+    const a = std.testing.allocator;
+    var r = try line(a, "ABABABA", .{ .budget = 2 });
+    defer r.deinit();
+    try std.testing.expect(!r.complete);
+    try std.testing.expect(!(try r.compare(a, 1, 2)).complete);
 }
