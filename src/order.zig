@@ -27,14 +27,23 @@ pub const Image = struct {
     }
 };
 
+pub const Outcome = union(enum) {
+    dag: Graph,
+    background: Edge,
+    cycle: []const Edge,
+};
+
+/// Optional full scan used for scoring hypotheses, including rejected ones.
+pub const Overlap = struct { witness: Edge, pixels: usize };
+pub const Measurements = struct {
+    overlaps: std.ArrayList(Overlap) = .empty,
+    background_pixels: u64 = 0,
+};
+
 pub const Result = struct {
     arena: std.heap.ArenaAllocator,
     visited: u64,
-    outcome: union(enum) {
-        dag: Graph,
-        background: Edge,
-        cycle: []const Edge,
-    },
+    outcome: Outcome,
 
     pub fn deinit(self: *Result) void {
         self.arena.deinit();
@@ -45,13 +54,20 @@ pub const Result = struct {
 /// Zero is known background. Every ID from 1 through objects must appear.
 /// The result owns its evidence and never borrows input or scratch memory.
 pub fn solve(persistent: Allocator, scratch: Allocator, im: Image) !Result {
+    var result = Result{ .arena = std.heap.ArenaAllocator.init(persistent), .visited = 0, .outcome = undefined };
+    errdefer result.deinit();
+    result.outcome = try evaluate(result.arena.allocator(), scratch, im, &result.visited, null);
+    return result;
+}
+
+/// Arena-backed variant for batch evaluation. Supply fresh measurements per call.
+pub fn evaluate(a: Allocator, scratch: Allocator, im: Image, visited: *u64, measurements: ?*Measurements) !Outcome {
     try im.validate();
     var work = std.heap.ArenaAllocator.init(scratch);
     defer work.deinit();
     const tmp = work.allocator();
-    var result = Result{ .arena = std.heap.ArenaAllocator.init(persistent), .visited = 0, .outcome = undefined };
-    errdefer result.deinit();
-    const a = result.arena.allocator();
+    visited.* = 0;
+    var background: ?Edge = null;
 
     // Stable grouping preserves row-major order for the monotone chain.
     const n = im.objects;
@@ -82,6 +98,7 @@ pub fn solve(persistent: Allocator, scratch: Allocator, im: Image) !Result {
     first[0] = 0;
     const seen = try tmp.alloc(usize, n + 1);
     @memset(seen, 0);
+    const indices = if (measurements != null) try tmp.alloc(usize, n + 1) else null;
     const start = try tmp.alloc(usize, n + 2);
     start[0] = 0;
     var incoming: std.ArrayList(Edge) = .empty;
@@ -100,25 +117,38 @@ pub fn solve(persistent: Allocator, scratch: Allocator, im: Image) !Result {
             xmax = @max(xmax, x);
         }
         for (ymin..ymax + 1) |y| for (xmin..xmax + 1) |x| {
-            result.visited = try std.math.add(u64, result.visited, 1);
+            visited.* = try std.math.add(u64, visited.*, 1);
             const front = im.at(x, y);
-            if (front == rear or seen[front] == rear) continue;
+            if (front == rear or (measurements == null and seen[front] == rear)) continue;
             if (!hull.covers(poly, hull.Point.center(x, y))) continue;
             const edge = Edge{ .front = front, .rear = rear, .x = x, .y = y };
             if (front == 0) {
-                result.outcome = .{ .background = edge };
-                return result;
+                if (measurements) |m| {
+                    if (background == null) background = edge;
+                    m.background_pixels += 1;
+                    continue;
+                }
+                return .{ .background = edge };
+            }
+            if (measurements) |m| {
+                if (seen[front] == rear) {
+                    m.overlaps.items[indices.?[front]].pixels += 1;
+                    continue;
+                }
+                indices.?[front] = m.overlaps.items.len;
+                try m.overlaps.append(a, .{ .witness = edge, .pixels = 1 });
             }
             seen[front] = rear;
             try incoming.append(tmp, edge);
         };
     }
     start[n + 1] = incoming.items.len;
+    if (background) |edge| return .{ .background = edge };
     const dag = try Graph.init(a, tmp, first, incoming.items);
     if (try dag.findCycle(a, tmp, incoming.items, start)) |cycle| {
-        result.outcome = .{ .cycle = cycle };
-    } else result.outcome = .{ .dag = dag };
-    return result;
+        return .{ .cycle = cycle };
+    }
+    return .{ .dag = dag };
 }
 
 test "transitivity, first witness and row-major tie break with padding" {
@@ -191,4 +221,22 @@ test "background only is a valid empty DAG" {
     defer result.deinit();
     try result.outcome.dag.frontToBack(a, &.{});
     try std.testing.expectEqual(0, result.visited);
+}
+
+test "full measurements keep the first contradiction and count every overlap" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var m: Measurements = .{};
+    var visited: u64 = 0;
+    const outcome = try evaluate(arena.allocator(), std.testing.allocator, .{
+        .data = &.{ 1, 0, 2, 2, 0, 1 },
+        .width = 6,
+        .stride = 6,
+        .height = 1,
+        .objects = 2,
+    }, &visited, &m);
+    try std.testing.expectEqual(1, outcome.background.x);
+    try std.testing.expectEqual(2, m.background_pixels);
+    try std.testing.expectEqual(1, m.overlaps.items.len);
+    try std.testing.expectEqual(2, m.overlaps.items[0].pixels);
 }
