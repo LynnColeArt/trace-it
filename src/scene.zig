@@ -125,7 +125,7 @@ const Outline = struct {
         }
     }
 
-    fn completed(o: *Outline, tmp: Allocator, obj: Object) !void {
+    fn completed(o: *Outline, tmp: Allocator, arcs_allocator: Allocator, obj: Object) !void {
         var xmin: usize = o.width;
         var ymin: usize = std.math.maxInt(usize);
         var xmax: usize = 0;
@@ -147,7 +147,7 @@ const Outline = struct {
         var local = try sub.trace(tmp, tmp, .{ .data = std.mem.sliceAsBytes(mask), .width = w, .height = h, .stride = 3 * w });
         defer local.deinit();
         for (local.faces[1..]) |f| {
-            if (f.color.?[0] == 255) try o.face(tmp, local, f, @intCast(xmin), @intCast(ymin));
+            if (f.color.?[0] == 255) try o.face(arcs_allocator, local, f, @intCast(xmin), @intCast(ymin));
         }
     }
 };
@@ -235,6 +235,8 @@ pub fn build(persistent: Allocator, scratch: Allocator, s: sub.Subdivision, sear
     const incoming = try Index.init(tmp, rear, n);
     const allowed = try tmp.alloc(u32, n + 1);
     @memset(allowed, 0);
+    // Reuse the walk buffer across faces, including highly fragmented inputs.
+    var outline = Outline{ .owners = owners, .width = s.width, .id = 0 };
     for (objects, 1..) |*obj, id| {
         var local = std.heap.ArenaAllocator.init(scratch);
         defer local.deinit();
@@ -248,10 +250,11 @@ pub fn build(persistent: Allocator, scratch: Allocator, s: sub.Subdivision, sear
             for (covers) |i| allowed[edges[i].front] = @intCast(id);
             try complete(a, t, obj, s, owners, allowed, options.method);
         }
-        var outline = Outline{ .owners = owners, .width = s.width, .id = obj.id };
+        outline.id = obj.id;
+        outline.arcs.clearRetainingCapacity();
         if (obj.inferred.len == 0) {
-            for (group) |face| try outline.face(t, s, s.faces[face], 0, 0);
-        } else try outline.completed(t, obj.*);
+            for (group) |face| try outline.face(tmp, s, s.faces[face], 0, 0);
+        } else try outline.completed(t, tmp, obj.*);
         obj.arcs = try a.dupe(Arc, outline.arcs.items);
     }
     var result = Scene{

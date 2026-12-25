@@ -279,6 +279,15 @@ fn less(candidates: []const Candidate, i: usize, j: usize) bool {
 /// the west, so the upward twin seeds the run immediately east of the side.
 pub fn infer(persistent: Allocator, scratch: Allocator, s: sub.Subdivision, options: Options) !Search {
     if (options.budget < 2) return error.InvalidBudget;
+    return searchLimited(persistent, scratch, s, options);
+}
+
+/// Only the separate-face hypothesis. No inference across repeated colors.
+pub fn separate(persistent: Allocator, scratch: Allocator, s: sub.Subdivision, background: ?sub.RGB) !Search {
+    return searchLimited(persistent, scratch, s, .{ .budget = 1, .background = background });
+}
+
+fn searchLimited(persistent: Allocator, scratch: Allocator, s: sub.Subdivision, options: Options) !Search {
     var arena = std.heap.ArenaAllocator.init(persistent);
     errdefer arena.deinit();
     const a = arena.allocator();

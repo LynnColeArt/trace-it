@@ -184,11 +184,14 @@ pub const LayerOptions = struct {
     labels: []const []const u8 = &.{},
 };
 
-fn attribute(w: *Writer, text: []const u8) !void {
+fn validateLabel(text: []const u8) !void {
     if (!std.unicode.utf8ValidateSlice(text) or std.mem.indexOf(u8, text, "\xef\xbf\xbe") != null or std.mem.indexOf(u8, text, "\xef\xbf\xbf") != null)
         return error.InvalidLabel;
+    for (text) |c| if (c < 32) return error.InvalidLabel;
+}
+
+fn attribute(w: *Writer, text: []const u8) !void {
     for (text) |c| switch (c) {
-        0...31 => return error.InvalidLabel,
         '&' => try w.writeAll("&amp;"),
         '"' => try w.writeAll("&quot;"),
         '<' => try w.writeAll("&lt;"),
@@ -199,11 +202,20 @@ fn attribute(w: *Writer, text: []const u8) !void {
 
 /// Emit exact integer pixel boundaries. Edits retain object IDs and layer numbers.
 pub fn layers(a: Allocator, s: scene.Scene, options: LayerOptions) ![]u8 {
-    try options.edit.validate(s.objects.len);
-    if (options.labels.len != 0 and options.labels.len != s.objects.len) return error.InvalidLabelCount;
     var stream = Writer.Allocating.init(a);
     defer stream.deinit();
-    const w = &stream.writer;
+    writeLayers(&stream.writer, s, options) catch |err| switch (err) {
+        error.WriteFailed => return error.OutOfMemory,
+        else => return err,
+    };
+    return stream.toOwnedSlice();
+}
+
+/// Validate the edit and labels before writing. The caller flushes the writer.
+pub fn writeLayers(w: *Writer, s: scene.Scene, options: LayerOptions) !void {
+    try options.edit.validate(s.objects.len);
+    if (options.labels.len != 0 and options.labels.len != s.objects.len) return error.InvalidLabelCount;
+    for (options.labels) |label| try validateLabel(label);
     try w.print("<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" viewBox=\"0 0 {d} {d}\" width=\"{d}\" height=\"{d}\" fill-rule=\"evenodd\">\n", .{ s.width, s.height, s.width, s.height });
     if (s.background) |color| {
         try w.print("<rect id=\"background\" width=\"{d}\" height=\"{d}\" fill=\"#{x}\"/>\n", .{ s.width, s.height, &color });
@@ -235,7 +247,6 @@ pub fn layers(a: Allocator, s: scene.Scene, options: LayerOptions) ![]u8 {
         try w.writeAll("\"/>\n</g>\n");
     }
     try w.writeAll(footer);
-    return stream.toOwnedSlice();
 }
 
 test "stable group order, escaped labels, translation and deletion" {
