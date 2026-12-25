@@ -39,6 +39,21 @@ pub const Subdivision = struct {
     faces: []const Face,
     walks: []const Walk,
 
+    /// Upward half-edges seed the run immediately east of each vertical side.
+    pub fn faceMap(self: Subdivision, a: Allocator) ![]u32 {
+        const pixels = try a.alloc(u32, self.width * self.height);
+        @memset(pixels, 0);
+        for (self.edges, 0..) |e, i| {
+            const p = self.vertices[e.origin];
+            const q = self.vertices[self.edges[twin(@intCast(i))].origin];
+            if (q.y < p.y and p.x < self.width) pixels[q.y * self.width + p.x] = e.face;
+        }
+        for (pixels, 0..) |*v, i| {
+            if (v.* == 0) v.* = pixels[i - 1];
+        }
+        return pixels;
+    }
+
     pub fn deinit(self: *Subdivision) void {
         self.arena.deinit();
         self.* = undefined;

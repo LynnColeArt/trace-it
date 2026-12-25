@@ -285,19 +285,10 @@ pub fn infer(persistent: Allocator, scratch: Allocator, s: sub.Subdivision, opti
     var work = std.heap.ArenaAllocator.init(scratch);
     defer work.deinit();
     const tmp = work.allocator();
-    const pixels = try tmp.alloc(u32, s.width * s.height);
-    @memset(pixels, 0);
-    for (s.edges, 0..) |e, i| {
-        const p = s.vertices[e.origin];
-        const q = s.vertices[s.edges[sub.twin(@intCast(i))].origin];
-        if (q.y < p.y and p.x < s.width) pixels[q.y * s.width + p.x] = e.face;
-    }
+    const pixels = try s.faceMap(tmp);
     const boxes = try tmp.alloc(Box, s.faces.len);
     @memset(boxes, .{});
-    for (pixels, 0..) |*v, i| {
-        if (v.* == 0) v.* = pixels[i - 1];
-        boxes[v.*].add(@intCast(i % s.width), @intCast(i / s.width));
-    }
+    for (pixels, 0..) |v, i| boxes[v].add(@intCast(i % s.width), @intCast(i / s.width));
     const scene = Scene{ .width = s.width, .pixels = pixels, .boxes = boxes, .local = try junction.collect(a, s) };
     const first = try tmp.alloc(u32, s.faces.len);
     const next = try tmp.alloc(u32, s.faces.len);
