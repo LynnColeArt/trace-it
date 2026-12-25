@@ -41,5 +41,11 @@ Run `zig build order-costs -Doptimize=ReleaseSafe` to benchmark it.
 [The T2 tracer](docs/subdivision.md) converts a strided RGB8 bitmap into
 four-connected faces with shared edges and oriented boundary walks.
 Run `zig build subdivision-costs -Doptimize=ReleaseSafe` for the fragmentation
-benchmark. Grouping disconnected faces into objects and exporting fitted
-SVG curves remain future stages.
+benchmark.
+
+## Compare object groupings
+
+[T3](docs/grouping.md) tests alternative identities for same-color faces,
+preserves ambiguous comparisons and reports budget exhaustion. Run
+`zig build grouping -Doptimize=ReleaseSafe` to compare hull and junction
+evidence on the same scenes. Fitted curves and SVG export are planned for T4.
