@@ -1,9 +1,8 @@
 # Research and implementation plan
 
-**Status** · Proposed. The [research guide](research.md) contains the initial
-derivation and exploratory counts. No implementation milestone has passed.
-The [evaluation protocol](evaluation.md) defines how to reproduce the counts
-and judge subsequent experiments.
+**Status** · [T0 passed](atlas-01.md). T1 is next. The [research guide](research.md)
+contains the derivation and the [evaluation protocol](evaluation.md) defines
+the reference cases and acceptance checks.
 
 ## Product and first release
 

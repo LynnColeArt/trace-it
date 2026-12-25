@@ -19,5 +19,16 @@ Related project: [Relief](https://github.com/LynnColeArt/relief).
 - [Evaluation protocol](docs/evaluation.md) specifies the reference cases,
   measurements, and reproducibility checks.
 
-The first implementation task is to reproduce the small-grid experiment
-with an independent reference enumerator. No tracing API is available yet.
+## Run the first experiment
+
+[Atlas 01](docs/atlas-01.md) enumerates every feasible stacking order on two
+small grids. Use Zig 0.16.0 from the repository root.
+
+```sh
+zig build test
+zig build atlas
+zig build replay -- 3x3 16
+```
+
+T0 is complete. The benchmark supplies reference answers for the upcoming
+convex order solver. No public tracing API is available yet.
