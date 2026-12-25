@@ -35,14 +35,19 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| replay.addArgs(args);
     b.step("replay", "Show one labeled image and all feasible orders").dependOn(&replay.step);
 
-    const costs = b.addExecutable(.{
-        .name = "order-costs",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("bench/order.zig"),
-            .target = target,
-            .optimize = optimize,
-            .imports = &.{.{ .name = "trace_it", .module = library }},
-        }),
-    });
-    b.step("order-costs", "Measure the labeled solver under hull overlap").dependOn(&b.addRunArtifact(costs).step);
+    for ([_]struct { name: []const u8, path: []const u8, description: []const u8 }{
+        .{ .name = "order-costs", .path = "bench/order.zig", .description = "Measure the labeled solver under hull overlap" },
+        .{ .name = "subdivision-costs", .path = "bench/subdivision.zig", .description = "Measure RGB subdivision under fragmentation" },
+    }) |tool| {
+        const costs = b.addExecutable(.{
+            .name = tool.name,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path(tool.path),
+                .target = target,
+                .optimize = optimize,
+                .imports = &.{.{ .name = "trace_it", .module = library }},
+            }),
+        });
+        b.step(tool.name, tool.description).dependOn(&b.addRunArtifact(costs).step);
+    }
 }
