@@ -108,7 +108,7 @@ test already rejected a candidate, `visible_only` is true. Calling
 `search.drawObjects(index)` then returns the separate control's face map
 for the entire candidate. This conservative fallback may discard unrelated
 joins. It preserves the local junctions and the original evidence for
-inspection. T4 will consume paths for SVG export.
+inspection. [T4](fit.md) exports visible face paths independently of grouping.
 
 ## Verification and cue study
 

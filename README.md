@@ -48,4 +48,13 @@ benchmark.
 [T3](docs/grouping.md) tests alternative identities for same-color faces,
 preserves ambiguous comparisons and reports budget exhaustion. Run
 `zig build grouping -Doptimize=ReleaseSafe` to compare hull and junction
-evidence on the same scenes. Fitted curves and SVG export are planned for T4.
+evidence on the same scenes.
+
+## Export SVG
+
+[The T4 fitter](docs/fit.md) builds shared lines and cubic Bézier curves
+from visible faces. Run `zig build fit` to generate the RGB fixture and
+five verified SVGs in `zig-out/fit`. Compare the [exact](docs/fit/boat-0.svg)
+and [fitted](docs/fit/boat-499.svg) versions.
+
+![Sailboat traced from RGB pixels](docs/fit/boat-499.svg)
