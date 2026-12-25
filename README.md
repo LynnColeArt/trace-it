@@ -1,14 +1,65 @@
 # trace-it
 
-trace-it is a research project for a deterministic, depth-aware bitmap tracing
-library. The goal is to turn a single bitmap into editable vector layers
-without machine learning.
+Trace an RGB8 bitmap into editable SVG layers with Zig 0.16.0. Trace-it
+finds visible regions, tests which stacking orders are possible under a
+convex model, and can complete an object behind an occluder. It uses
+deterministic algorithms with no trained models or external dependencies.
 
-The first experiment asks which stacking orders the visible pixels force
-when opaque, convex shapes overlap. When several orders fit the same image,
-the tracer should preserve that ambiguity.
+**[Download v0.1.0 for Linux x86-64](https://github.com/LynnColeArt/trace-it/releases/tag/v0.1.0)**
+· [Release report](docs/release-0.1.0.md) · [MIT license](LICENSE)
 
-Related project: [Relief](https://github.com/LynnColeArt/relief).
+## Try it
+
+From the extracted package, run the included static Linux example and open
+the resulting SVG in Inkscape. Hide Layer 01 to see the completed disk.
+
+```sh
+./bin/trace-it-example > layers.svg
+```
+
+From a source checkout, use `zig build example > layers.svg` instead.
+The [example](examples/trace.zig) generates its input in memory. Applications
+supply decoded pixels. No image decoder or command-line converter is included.
+
+## Add the Zig module
+
+From a Zig 0.16.0 project with a package manifest, run
+
+```sh
+zig fetch --save=trace_it https://github.com/LynnColeArt/trace-it/releases/download/v0.1.0/trace-it-0.1.0-linux-x86_64.tar.gz
+```
+
+For offline use, extract the package under `vendor/trace-it` and add
+`.trace_it = .{ .path = "vendor/trace-it" },` to the `.dependencies` table
+in `build.zig.zon`. In either case, import the module in `build.zig` using
+your executable, target and optimization settings.
+
+```zig
+const dep = b.dependency("trace_it", .{ .target = target, .optimize = optimize });
+app.root_module.addImport("trace_it", dep.module("trace_it"));
+```
+
+## Trace in memory
+
+```zig
+const std = @import("std");
+const trace_it = @import("trace_it");
+
+pub fn convert(a: std.mem.Allocator, rgb: []const u8, width: usize,
+    height: usize, stride: usize, out: *std.Io.Writer) !void {
+    var model = try trace_it.trace(a, a, .{
+        .data = rgb, .width = width, .height = height, .stride = stride,
+    }, .{});
+    defer model.deinit();
+    try trace_it.svg.writeLayers(out, model, .{});
+}
+```
+
+Stride is in bytes. The caller flushes the writer. Defaults keep visible
+faces separate. To try the hypothesis that all fragments of each color
+belong together, pass `.{ .identity = .by_color, .completion = .convex }`
+as the last argument to `trace`. See the [API and limits](docs/release-0.1.0.md)
+before interpreting the result.
 
 ## Documentation
 
