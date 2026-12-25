@@ -58,3 +58,14 @@ five verified SVGs in `zig-out/fit`. Compare the [exact](docs/fit/boat-0.svg)
 and [fitted](docs/fit/boat-499.svg) versions.
 
 ![Sailboat traced from RGB pixels](docs/fit/boat-499.svg)
+
+## Edit objects
+
+[The T5 scene API](docs/scene.md) builds editable SVG layers from a chosen
+grouping. Hidden completion is opt-in. Open the [example](docs/edits/disk-convex-none.svg)
+in Inkscape and hide Layer 01, or run `zig build edits -Doptimize=ReleaseSafe`
+to generate the edit trials under `zig-out/edits`.
+
+| Observed | Move the bar | Remove with completion | Remove without completion |
+|---|---|---|---|
+| ![Observed](docs/edits/disk-convex-none.svg) | ![Moved](docs/edits/disk-convex-move.svg) | ![Completed](docs/edits/disk-convex-remove.svg) | ![Fragments](docs/edits/disk-visible-remove.svg) |
