@@ -95,6 +95,42 @@ const Builder = struct {
         try b.emit(edges[first..], null, 0);
     }
 
+    // Look for straight digital runs before fitting the residual pieces.
+    // An anchor on a turn can otherwise bias a whole staircase to one side.
+    fn arc(b: *Builder, edges: []const u32, p: []const Point) !void {
+        if (b.tolerance == 0) return b.exact(edges, p);
+        const base = b.segments.items.len;
+        var first: usize = 0;
+        var i: usize = 0;
+        var exact_count: usize = 1;
+        for (1..edges.len) |j| {
+            if (p[j - 1].x != p[j + 1].x and p[j - 1].y != p[j + 1].y) exact_count += 1;
+        }
+        if (exact_count == 1) return b.emit(edges, null, 0);
+        while (i + 3 <= edges.len) {
+            var end = @min(i + 48, edges.len);
+            while (end >= i + 3) : (end -= 1) {
+                if (p[i].x == p[end].x or p[i].y == p[end].y) continue;
+                if (curve.chord(p[i .. end + 1], b.tolerance)) |err| {
+                    if (first < i) try b.fit(edges[first..i], p[first .. i + 1], 0);
+                    try b.emit(edges[i..end], null, err);
+                    first = end;
+                    i = end;
+                    break;
+                }
+            } else i += 1;
+        }
+        if (first < edges.len) try b.fit(edges[first..], p[first..], 0);
+        if (b.segments.items.len - base >= exact_count) {
+            for (b.segments.items[base..]) |seg| {
+                b.refs[seg.first] = none;
+                b.refs[sub.twin(seg.last)] = none;
+            }
+            b.segments.shrinkRetainingCapacity(base);
+            try b.exact(edges, p);
+        }
+    }
+
     fn fit(b: *Builder, edges: []const u32, p: []const Point, depth: u8) !void {
         const n = edges.len;
         if (b.tolerance == 0 or depth == 24 or n == 1) return b.exact(edges, p);
@@ -153,7 +189,7 @@ pub fn build(persistent: Allocator, scratch: Allocator, s: sub.Subdivision, tole
             if (s.edges[start].face == 0 or s.edges[sub.twin(start)].face == 0)
                 try b.exact(edges.items, points.items)
             else
-                try b.fit(edges.items, points.items, 0);
+                try b.arc(edges.items, points.items);
         }
     }
     return .{ .allocator = persistent, .segments = try b.segments.toOwnedSlice(persistent), .refs = b.refs, .tolerance = tolerance };

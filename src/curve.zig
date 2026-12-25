@@ -173,10 +173,19 @@ pub fn propose(points: []const Point) Trial {
     const det = aa * bb - ab * ab;
     // A one-step elbow uses the quarter-circle handle, not an overshooting interpolation.
     const h = if (n == 2) 0.552 else @as(f64, @floatFromInt(n)) / 3;
-    const c = Cubic{
+    var c = Cubic{
         .a = roundPoint(p + scale(u, if (n > 2 and det > 0) (ap * bb - bp * ab) / det else h)),
         .b = roundPoint(q + scale(v, if (n > 2 and det > 0) (bp * aa - ap * ab) / det else h)),
     };
+    // Avoid introducing new extrema beside a stair.
+    inline for (.{ "x", "y" }) |axis| {
+        const start = @field(points[0], axis);
+        const end = @field(points[n], axis);
+        inline for (.{ "a", "b" }) |handle| {
+            const value = &@field(@field(c, handle), axis);
+            value.* = std.math.clamp(value.*, @min(start, end), @max(start, end));
+        }
+    }
     var split: usize = 1;
     // Compare lattice-knot residuals exactly. Ties go to the first knot.
     var largest: i128 = -1;
@@ -193,22 +202,32 @@ pub fn propose(points: []const Point) Trial {
     return .{ .cubic = c, .split = split };
 }
 
-/// Short non-axial chords. Linear interpolation makes the vertex residuals
-/// sufficient to bound each full interval.
+/// Project the walk onto its chord. Monotone projection covers the whole
+/// chord, so the largest vertex-to-line distance bounds both directions.
 pub fn chord(points: []const Point, tol: u16) ?u16 {
-    const n: i128 = @intCast(points.len - 1);
     const p = points[0];
     const q = points[points.len - 1];
-    if (n > limit or tol >= 500) return null;
-    if (!wedge(Wide.scaled(q.minus(p), 1), points[1].minus(p)) or
+    if (points.len - 1 > limit or tol >= 500) return null;
+    const d = q.minus(p);
+    if (!wedge(Wide.scaled(d, 1), points[1].minus(p)) or
         !wedge(Wide.scaled(p.minus(q), 1), points[points.len - 2].minus(q))) return null;
+    const len2 = Wide.scaled(d, 1).norm2();
     var max2: i128 = 0;
-    for (points, 0..) |v, i| {
-        const d = Wide.scaled(v.minus(p), n).add(Wide.scaled(p.minus(q), @intCast(i)));
-        max2 = @max(max2, d.norm2());
+    var last: i64 = 0;
+    for (points[1..]) |v| {
+        const r = v.minus(p);
+        const along = d.x * r.x + d.y * r.y;
+        if (along <= last) return null;
+        last = along;
+        const cross: i128 = d.x * r.y - d.y * r.x;
+        max2 = @max(max2, cross * cross);
+        if (max2 > len2 * tol * tol) return null;
     }
-    if (max2 > (n * tol) * (n * tol)) return null;
-    var m: u16 = 0;
-    while ((n * m) * (n * m) < max2) m += 1;
-    return m;
+    var lo: u16 = 0;
+    var hi = tol;
+    while (lo < hi) {
+        const mid = (lo + hi) / 2;
+        if (max2 <= len2 * mid * mid) hi = mid else lo = mid + 1;
+    }
+    return hi;
 }
