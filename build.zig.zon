@@ -1,0 +1,7 @@
+.{
+    .name = .trace_it,
+    .fingerprint = 0xa3ba5b1497c783dc,
+    .version = "0.0.0",
+    .minimum_zig_version = "0.16.0",
+    .paths = .{ "build.zig", "build.zig.zon", "src", "bench", "README.md", "docs" },
+}
