@@ -8,6 +8,20 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    const example = b.addExecutable(.{
+        .name = "trace-it-example",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("examples/trace.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "trace_it", .module = library }},
+        }),
+    });
+    const run = b.addRunArtifact(example);
+    run.stdio = .inherit;
+    b.step("example", "Write a layered SVG to stdout").dependOn(&run.step);
+    b.step("install-example", "Install the in-memory example").dependOn(&b.addInstallArtifact(example, .{}).step);
+
     const tests = b.step("test", "Run library and reference tests");
     tests.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = library })).step);
     const reference = b.createModule(.{
