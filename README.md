@@ -30,5 +30,9 @@ zig build atlas
 zig build replay -- 3x3 16
 ```
 
-T0 is complete. The benchmark supplies reference answers for the upcoming
-convex order solver. No public tracing API is available yet.
+## Solve a labeled image
+
+[The T1 solver](docs/order.md) accepts known object IDs and returns a
+partial order, a background contradiction, or a witnessed cycle.
+Run `zig build order-costs -Doptimize=ReleaseSafe` to benchmark it.
+RGB segmentation and vector output remain future stages.

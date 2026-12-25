@@ -1,6 +1,6 @@
 # Research and implementation plan
 
-**Status** · [T0 passed](atlas-01.md). T1 is next. The [research guide](research.md)
+**Status** · [T0](atlas-01.md) and [T1](order.md) passed. T2 is next. The [research guide](research.md)
 contains the derivation and the [evaluation protocol](evaluation.md) defines
 the reference cases and acceptance checks.
 
