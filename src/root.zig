@@ -1,6 +1,7 @@
 //! Deterministic bitmap tracing primitives.
 pub const order = @import("order.zig");
 pub const sampling = @import("sampling.zig");
+pub const palette = @import("palette.zig");
 pub const appearance = @import("appearance.zig");
 pub const opacity = @import("opacity.zig");
 pub const scene = @import("scene.zig");
@@ -12,6 +13,7 @@ pub const subdivision = @import("subdivision.zig");
 test {
     _ = order;
     _ = sampling;
+    _ = palette;
     _ = appearance;
     _ = opacity;
     _ = scene;
@@ -103,4 +105,24 @@ fn allocationTrial(a: std.mem.Allocator) !void {
 
 test "trace and layered SVG release all partial allocations" {
     try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationTrial, .{});
+}
+
+test "quantized scene retains a pinned backdrop after pixel storage expires" {
+    const a = std.testing.allocator;
+    const paper = subdivision.RGB{ 255, 255, 255 };
+    const pixels = [_]subdivision.RGB{ paper, @splat(253), @splat(0), @splat(3), paper };
+    var model = blk: {
+        var q = try palette.quantize(a, a, .{ .data = std.mem.asBytes(&pixels), .width = 5, .height = 1, .stride = 15 }, .{
+            .max_colors = 2,
+            .fixed = paper,
+        });
+        defer q.deinit();
+        break :blk try trace(a, a, q.image(), .{ .background = paper });
+    };
+    defer model.deinit();
+    try std.testing.expectEqual(1, model.objects.len);
+    try std.testing.expectEqualSlices(usize, &.{ 2, 3 }, model.objects[0].visible);
+    const output = try svg.layers(a, model, .{});
+    defer a.free(output);
+    try std.testing.expect(std.mem.indexOf(u8, output, "#ffffff") != null);
 }

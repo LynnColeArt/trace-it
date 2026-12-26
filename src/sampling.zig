@@ -6,7 +6,7 @@ const Point = @import("fit.zig").Point;
 const Allocator = std.mem.Allocator;
 const RGB = sub.RGB;
 
-pub const Encoding = enum { linear, srgb };
+pub const Encoding = color.Encoding;
 pub const Mode = enum { midpoint, coverage };
 pub const Crossing = struct {
     offset: i16 = 0,
@@ -49,38 +49,12 @@ pub const Result = struct {
     }
 };
 
-const Linear = [3]i64;
-const srgb = blk: {
-    @setEvalBranchQuota(200000);
-    var lut: [256]u16 = undefined;
-    for (&lut, 0..) |*v, i| {
-        const u = @as(f64, @floatFromInt(i)) / 255;
-        const l = if (u <= 0.04045) u / 12.92 else std.math.pow(f64, (u + 0.055) / 1.055, 2.4);
-        v.* = @intFromFloat(@round(65535 * l));
-    }
-    break :blk lut;
-};
-
-fn decode(rgb: RGB, encoding: Encoding) Linear {
-    var out: Linear = undefined;
-    for (&out, rgb) |*c, u| c.* = if (encoding == .linear) @as(i64, u) * 257 else srgb[u];
-    return out;
-}
-
-fn minus(a: Linear, b: Linear) Linear {
-    return .{ a[0] - b[0], a[1] - b[1], a[2] - b[2] };
-}
-fn dot(a: Linear, b: Linear) i64 {
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
-fn distance(a: Linear, b: Linear) i64 {
-    const d = minus(a, b);
-    return dot(d, d);
-}
-
-fn pixel(im: sub.Image, i: usize) RGB {
-    return im.data[i / im.width * im.stride + (i % im.width) * 3 ..][0..3].*;
-}
+const color = @import("color.zig");
+const srgb = color.srgb;
+const decode = color.decode;
+const dot = color.dot;
+const minus = color.minus;
+const pixel = color.pixel;
 
 fn estimate(im: sub.Image, encoding: Encoding, snapped: []const RGB, p: sub.Vertex, q: sub.Vertex) Crossing {
     const vertical = p.x == q.x;
@@ -128,26 +102,10 @@ fn estimate(im: sub.Image, encoding: Encoding, snapped: []const RGB, p: sub.Vert
 /// The returned subdivision owns its labels and remains valid until deinit.
 pub fn recover(a: Allocator, tmp: Allocator, im: sub.Image, palette: []const RGB, encoding: Encoding) !Result {
     try im.validate();
-    if (palette.len == 0 or palette.len > 256) return error.InvalidPalette;
-    var inks: [256]Linear = undefined;
-    for (palette, 0..) |color, i| {
-        inks[i] = decode(color, encoding);
-        for (inks[0..i]) |prior| if (std.mem.eql(i64, &prior, &inks[i])) return error.InvalidPalette;
-    }
+    const table = try color.Table.init(palette, encoding);
     const snapped = try tmp.alloc(RGB, im.width * im.height);
     defer tmp.free(snapped);
-    for (snapped, 0..) |*out, i| {
-        const value = decode(pixel(im, i), encoding);
-        var best: i64 = std.math.maxInt(i64);
-        for (inks[0..palette.len], 0..) |ink, j| {
-            const d = distance(value, ink);
-            if (d < best) {
-                best = d;
-                out.* = palette[j];
-                if (d == 0) break;
-            }
-        }
-    }
+    for (snapped, 0..) |*out, i| out.* = palette[table.nearest(pixel(im, i)).index];
     var s = try sub.trace(a, tmp, .{ .data = std.mem.sliceAsBytes(snapped), .width = im.width, .height = im.height, .stride = im.width * 3 });
     errdefer s.deinit();
     const hits = try a.alloc(Crossing, s.edges.len / 2);
@@ -178,10 +136,10 @@ test "subpixel shifts, symmetry, blur and linearization" {
 }
 
 /// SVG colors use sRGB, including when the original bytes were linear.
-pub fn display(color: RGB, encoding: Encoding) RGB {
-    if (encoding == .srgb) return color;
+pub fn display(ink: RGB, encoding: Encoding) RGB {
+    if (encoding == .srgb) return ink;
     var result: RGB = undefined;
-    for (color, &result) |v, *out| {
+    for (ink, &result) |v, *out| {
         const target = @as(u32, v) * 257;
         var index: usize = 0;
         while (index < 255 and 2 * target > @as(u32, srgb[index]) + srgb[index + 1]) index += 1;

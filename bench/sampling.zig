@@ -8,7 +8,7 @@ const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 const Family = enum { rectangle, triangle, divided, strip };
 const cases = 384;
-const total = cases * std.enums.values(Family).len;
+pub const total = cases * std.enums.values(Family).len;
 const Vec = @Vector(2, f64);
 const Line = struct { a: Vec, b: Vec };
 const Corner = struct {
@@ -328,17 +328,36 @@ fn replay(io: std.Io, a: Allocator, id: usize, pixels: []RGB, r: *const aa.Resul
     try dir.writeFile(io, .{ .sub_path = try std.fmt.allocPrint(a, "zig-out/sampling/{d}.ppm", .{id}), .data = buf.written() });
 }
 
-fn run(w: *Writer, id: usize, io: ?std.Io) !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const a = arena.allocator();
+pub const Fixture = struct {
+    trial: Trial,
+    shape: Shape,
+    pixels: []RGB,
+    palette: [3]RGB,
+    colors: usize,
+};
+
+pub fn generate(a: Allocator, id: usize) !Fixture {
+    if (id >= total) return error.InvalidCase;
     const t = Trial.init(id);
-    const n = t.size;
     const shape = Shape.init(t);
     const pixels = try render(a, t, shape);
     var palette = [_]RGB{.{ 32, 32, 32 }} ** 3;
     for (&palette, 0..) |*rgb, j| rgb[j] += t.contrast;
     const colors: usize = if (shape.split) 3 else 2;
+    return .{ .trial = t, .shape = shape, .pixels = pixels, .palette = palette, .colors = colors };
+}
+
+fn run(w: *Writer, id: usize, io: ?std.Io) !void {
+    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const fixture = try generate(a, id);
+    const t = fixture.trial;
+    const n = t.size;
+    const shape = fixture.shape;
+    const pixels = fixture.pixels;
+    const palette = fixture.palette;
+    const colors = fixture.colors;
     const r = try aa.recover(a, a, .{ .data = std.mem.sliceAsBytes(pixels), .width = n, .height = n, .stride = 3 * n }, palette[0..colors], .linear);
     if (io) |stream| try replay(stream, a, id, pixels, &r);
     var recovered: usize = 0;
