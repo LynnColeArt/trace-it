@@ -10,7 +10,7 @@ pub const Image = struct {
     /// Bytes between row starts. The last row needs no trailing padding.
     stride: usize,
 
-    fn validate(im: Image) !void {
+    pub fn validate(im: Image) !void {
         // At most four sides per pixel and two half-edges per side.
         if (im.width == 0 or im.height == 0 or im.width > (std.math.maxInt(u32) / 8) / im.height)
             return error.InvalidDimensions;

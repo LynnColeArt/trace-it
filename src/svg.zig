@@ -267,3 +267,35 @@ test "stable group order, escaped labels, translation and deletion" {
     try std.testing.expect(std.mem.indexOf(u8, deleted, "Layer 02") != null);
     try std.testing.expectError(error.InvalidLabel, layers(a, model, .{ .labels = &.{ "bad\x00", "" } }));
 }
+
+const sampling = @import("sampling.zig");
+
+/// Join crossings within dual cells. All branches of a junction share the
+/// original vertex. The exact T2 subdivision remains available separately.
+pub fn writeSampled(w: *Writer, result: *const sampling.Result, mode: sampling.Mode) !void {
+    const s = &result.subdivision;
+    try w.print(header, .{ s.width, s.height, s.width, s.height });
+    for (s.faces[1..], 1..) |face, id| {
+        const color = sampling.display(face.color.?, result.encoding);
+        try w.print(face_tag, .{ id, &color });
+        var walk = face.first_walk;
+        while (walk) |idx| {
+            const loop = s.walks[idx];
+            var e = loop.start;
+            while (true) {
+                try w.writeAll(if (e == loop.start) "M " else "L ");
+                try point(w, result.point(e, mode));
+                if (result.anchor(e)) |p| {
+                    try w.writeAll("L ");
+                    try point(w, p);
+                }
+                e = s.edges[e].next;
+                if (e == loop.start) break;
+            }
+            try w.writeAll("Z ");
+            walk = loop.next;
+        }
+        try w.writeAll(end_path);
+    }
+    try w.writeAll(footer);
+}
