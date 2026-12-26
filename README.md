@@ -103,6 +103,14 @@ to reproduce the triangle comparison.
 
 ![Sampling and coverage comparison](docs/sampling/triangle.svg)
 
+## Model color variation
+
+[R2](docs/appearance.md) fits constant, affine, radial and two-color band
+fills to linear RGB8 pixels. Compare the candidate errors before treating
+a color change as a new region. The optional fitter accepts a whole image
+or a list of visible pixels. Run `zig build appearance -Doptimize=ReleaseSafe -- 772`
+to inspect a radial example. The default tracer still uses flat colors.
+
 ## Compare object groupings
 
 [T3](docs/grouping.md) tests alternative identities for same-color faces,

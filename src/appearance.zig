@@ -33,6 +33,7 @@ pub const Fill = union(Kind) {
     radial: struct { center: Point, base: V, slope: V },
     band: struct { axis: Axis, begin: usize, end: usize, inside: V, outside: V },
 
+    /// Unclipped linear RGB in byte units, used to compute residuals.
     pub fn predict(f: Fill, x: usize, y: usize) V {
         const p = Point{ .x = real(x), .y = real(y) };
         return switch (f) {
@@ -45,6 +46,7 @@ pub const Fill = union(Kind) {
             },
         };
     }
+    /// Clamp and round only for display or raster export.
     pub fn pixel(f: Fill, x: usize, y: usize) RGB {
         var rgb: RGB = undefined;
         for (&rgb, @as([3]f64, f.predict(x, y))) |*c, v| c.* = @intFromFloat(@round(std.math.clamp(v, 0, 255)));
@@ -108,6 +110,7 @@ const MaxCuts = 512;
 const Bin = struct {
     count: usize = 0,
     sum: V = zero,
+    // Splitting changes only the explained sum of squares, ||sum||² / n.
     fn gain(b: Bin) f64 {
         return dot(b.sum, b.sum) / real(b.count);
     }
@@ -142,7 +145,13 @@ fn band(s: Samples, total: Bin) ?Fill {
                 const g = a.gain() + b.gain();
                 if (g > gain) {
                     gain = g;
-                    best = .{ .band = .{ .axis = axis, .begin = lo * step, .end = @min(size, (hi + 1) * step), .inside = scale(a.sum, 1 / real(a.count)), .outside = scale(b.sum, 1 / real(b.count)) } };
+                    best = .{ .band = .{
+                        .axis = axis,
+                        .begin = lo * step,
+                        .end = @min(size, (hi + 1) * step),
+                        .inside = scale(a.sum, 1 / real(a.count)),
+                        .outside = scale(b.sum, 1 / real(b.count)),
+                    } };
                 }
             }
         }
@@ -174,6 +183,8 @@ fn radialAt(s: Samples, center: Point, limit: usize) ?RadialFit {
         rr += r * r;
     }
     const mean = scale(sum, 1 / real(n));
+    // At a fixed center, regress each channel on radius. The extra
+    // explained sum of squares over the constant fit is cov² / variance.
     const variance = rr - tr * tr / real(n);
     if (variance <= 1e-12 * rr) return null;
     const cov = weighted - scale(mean, tr);
@@ -207,6 +218,7 @@ fn radial(s: Samples) ?Fill {
 pub const Options = struct {
     /// Row-major indices, e.g. scene.Object.visible. Null uses every pixel.
     pixels: ?[]const usize = null,
+    /// Added squared error per scalar parameter, finite and nonnegative.
     penalty: f64 = 16,
 };
 
@@ -248,6 +260,8 @@ pub fn fit(im: sub.Image, options: Options) !Report {
         xc += scale(p.color - mean, x);
         yc += scale(p.color - mean, y);
     }
+    // Centering eliminates the intercept. For rank-one support, use the
+    // larger coordinate spread and charge for one observable slope per ink channel.
     const det = xx * yy - xy * xy;
     if (det > 1e-12 * xx * yy) {
         const dx = scale(scale(xc, yy) - scale(yc, xy), 1 / det);
@@ -304,4 +318,14 @@ test "off-center radial paint and a vertical band" {
     try std.testing.expectEqual(Kind.band, b.best);
     try std.testing.expectEqual(7, b.selected().fill.band.begin);
     try std.testing.expectEqual(13, b.selected().fill.band.end);
+}
+
+test "two distinct pixels can favor one paint under a parameter penalty" {
+    const im = sub.Image{ .data = &.{ 0, 0, 0, 1, 1, 1 }, .width = 2, .height = 1, .stride = 6 };
+    const regularized = try fit(im, .{});
+    try std.testing.expectEqual(Kind.constant, regularized.best);
+    try std.testing.expectEqual(1.5, regularized.selected().sse);
+    const raw = try fit(im, .{ .penalty = 0 });
+    try std.testing.expectEqual(Kind.affine, raw.best);
+    try std.testing.expectEqual(0, raw.selected().sse);
 }

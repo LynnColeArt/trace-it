@@ -1,6 +1,8 @@
 # Research and implementation plan
 
-**Status** · [T0](atlas-01.md), [T1](order.md), [T2](subdivision.md), [T3](grouping.md), [T4](fit.md), [T5](scene.md) and [T6](release-0.1.0.md) are implemented. The [research guide](research.md)
+**Status** · [R1](sampling.md) and [R2](appearance.md) are available as opt-in experiments.
+
+[T0](atlas-01.md), [T1](order.md), [T2](subdivision.md), [T3](grouping.md), [T4](fit.md), [T5](scene.md) and [T6](release-0.1.0.md) are implemented. The [research guide](research.md)
 contains the derivation and the [evaluation protocol](evaluation.md) defines
 the reference cases and acceptance checks.
 
@@ -205,7 +207,7 @@ count and curve subdivision depth by work units, never by elapsed time.
   snapping with deterministic two-color coverage inversion. Vary contrast and
   blur independently. Require improved held-out boundary error without extra
   junction failures before changing the default front end.
-- **R2 · Appearance, after T5.** Compare constant, affine and radial fills with
+- **[R2 · Appearance](appearance.md), implemented after T5.** Compare constant, affine and radial fills with
   a penalty for added parameters. Include shadows, painted stripes and genuine
   boundaries at constant depth. Treat transparency as a separate inverse
   problem with explicit compositing assumptions. Report multiple equivalent
