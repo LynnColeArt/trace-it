@@ -94,6 +94,15 @@ four-connected faces with shared edges and oriented boundary walks.
 Run `zig build subdivision-costs -Doptimize=ReleaseSafe` for the fragmentation
 benchmark.
 
+## Recover antialiased edges
+
+With a known palette, [R1](docs/sampling.md) estimates subpixel crossings
+from linear RGB8 or sRGB and exports visible faces to SVG. This experimental
+API is available on main. Run `zig build sampling -Doptimize=ReleaseSafe -- 429`
+to reproduce the triangle comparison.
+
+![Sampling and coverage comparison](docs/sampling/triangle.svg)
+
 ## Compare object groupings
 
 [T3](docs/grouping.md) tests alternative identities for same-color faces,

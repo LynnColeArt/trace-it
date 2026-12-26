@@ -200,7 +200,7 @@ count and curve subdivision depth by work units, never by elapsed time.
 
 ## Research beyond flat artwork
 
-- **R1 · Sampling and antialiasing, after T2.** Render known polygons with
+- **[R1 · Sampling and antialiasing](sampling.md), implemented after T2.** Render known polygons with
   controlled subpixel shifts and linear-light coverage. Compare naive palette
   snapping with deterministic two-color coverage inversion. Vary contrast and
   blur independently. Require improved held-out boundary error without extra

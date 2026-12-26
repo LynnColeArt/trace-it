@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="328" viewBox="0 0 1000 328" font-family="sans-serif" fill="#1c3140">
+<rect width="1000" height="328" fill="#f3f5f7"/>
+<text x="20" y="32" font-weight="bold" font-size="20">Input</text>
+<g transform="translate(20 48) scale(7)">
+<rect x="0" y="0" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="1" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="2" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="3" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="4" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="5" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="6" width="15" height="1" fill="#f16363"/>
+<rect x="15" y="6" width="1" height="1" fill="#d69b63"/>
+<rect x="16" y="6" width="1" height="1" fill="#e67f63"/>
+<rect x="17" y="6" width="15" height="1" fill="#f16363"/>
+<rect x="0" y="7" width="14" height="1" fill="#f16363"/>
+<rect x="14" y="7" width="1" height="1" fill="#e58163"/>
+<rect x="15" y="7" width="1" height="1" fill="#76ea63"/>
+<rect x="16" y="7" width="1" height="1" fill="#b4c463"/>
+<rect x="17" y="7" width="15" height="1" fill="#f16363"/>
+<rect x="0" y="8" width="13" height="1" fill="#f16363"/>
+<rect x="13" y="8" width="1" height="1" fill="#ee6d63"/>
+<rect x="14" y="8" width="1" height="1" fill="#8fde63"/>
+<rect x="15" y="8" width="1" height="1" fill="#63f163"/>
+<rect x="16" y="8" width="1" height="1" fill="#6dee63"/>
+<rect x="17" y="8" width="1" height="1" fill="#e97963"/>
+<rect x="18" y="8" width="14" height="1" fill="#f16363"/>
+<rect x="0" y="9" width="13" height="1" fill="#f16363"/>
+<rect x="13" y="9" width="1" height="1" fill="#aacc63"/>
+<rect x="14" y="9" width="3" height="1" fill="#63f163"/>
+<rect x="17" y="9" width="1" height="1" fill="#b8c063"/>
+<rect x="18" y="9" width="14" height="1" fill="#f16363"/>
+<rect x="0" y="10" width="12" height="1" fill="#f16363"/>
+<rect x="12" y="10" width="1" height="1" fill="#c5b263"/>
+<rect x="13" y="10" width="4" height="1" fill="#63f163"/>
+<rect x="17" y="10" width="1" height="1" fill="#70ed63"/>
+<rect x="18" y="10" width="1" height="1" fill="#eb7663"/>
+<rect x="19" y="10" width="13" height="1" fill="#f16363"/>
+<rect x="0" y="11" width="11" height="1" fill="#f16363"/>
+<rect x="11" y="11" width="1" height="1" fill="#da9563"/>
+<rect x="12" y="11" width="1" height="1" fill="#6aef63"/>
+<rect x="13" y="11" width="5" height="1" fill="#63f163"/>
+<rect x="18" y="11" width="1" height="1" fill="#bcbc63"/>
+<rect x="19" y="11" width="13" height="1" fill="#f16363"/>
+<rect x="0" y="12" width="10" height="1" fill="#f16363"/>
+<rect x="10" y="12" width="1" height="1" fill="#e87c63"/>
+<rect x="11" y="12" width="1" height="1" fill="#7ae863"/>
+<rect x="12" y="12" width="6" height="1" fill="#63f163"/>
+<rect x="18" y="12" width="1" height="1" fill="#73eb63"/>
+<rect x="19" y="12" width="1" height="1" fill="#ed7063"/>
+<rect x="20" y="12" width="12" height="1" fill="#f16363"/>
+<rect x="0" y="13" width="9" height="1" fill="#f16363"/>
+<rect x="9" y="13" width="1" height="1" fill="#ef6a63"/>
+<rect x="10" y="13" width="1" height="1" fill="#94db63"/>
+<rect x="11" y="13" width="8" height="1" fill="#63f163"/>
+<rect x="19" y="13" width="1" height="1" fill="#c0b863"/>
+<rect x="20" y="13" width="12" height="1" fill="#f16363"/>
+<rect x="0" y="14" width="9" height="1" fill="#f16363"/>
+<rect x="9" y="14" width="1" height="1" fill="#b1c763"/>
+<rect x="10" y="14" width="9" height="1" fill="#63f163"/>
+<rect x="19" y="14" width="1" height="1" fill="#78e963"/>
+<rect x="20" y="14" width="1" height="1" fill="#ee6d63"/>
+<rect x="21" y="14" width="11" height="1" fill="#f16363"/>
+<rect x="0" y="15" width="8" height="1" fill="#f16363"/>
+<rect x="8" y="15" width="1" height="1" fill="#cbab63"/>
+<rect x="9" y="15" width="11" height="1" fill="#63f163"/>
+<rect x="20" y="15" width="1" height="1" fill="#c4b463"/>
+<rect x="21" y="15" width="11" height="1" fill="#f16363"/>
+<rect x="0" y="16" width="7" height="1" fill="#f16363"/>
+<rect x="7" y="16" width="1" height="1" fill="#de8f63"/>
+<rect x="8" y="16" width="1" height="1" fill="#6cee63"/>
+<rect x="9" y="16" width="11" height="1" fill="#63f163"/>
+<rect x="20" y="16" width="1" height="1" fill="#7de763"/>
+<rect x="21" y="16" width="1" height="1" fill="#ef6a63"/>
+<rect x="22" y="16" width="10" height="1" fill="#f16363"/>
+<rect x="0" y="17" width="6" height="1" fill="#f16363"/>
+<rect x="6" y="17" width="1" height="1" fill="#ea7763"/>
+<rect x="7" y="17" width="1" height="1" fill="#80e663"/>
+<rect x="8" y="17" width="13" height="1" fill="#63f163"/>
+<rect x="21" y="17" width="1" height="1" fill="#c7af63"/>
+<rect x="22" y="17" width="10" height="1" fill="#f16363"/>
+<rect x="0" y="18" width="5" height="1" fill="#f16363"/>
+<rect x="5" y="18" width="1" height="1" fill="#f06663"/>
+<rect x="6" y="18" width="1" height="1" fill="#9ad763"/>
+<rect x="7" y="18" width="14" height="1" fill="#63f163"/>
+<rect x="21" y="18" width="1" height="1" fill="#82e563"/>
+<rect x="22" y="18" width="1" height="1" fill="#ef6863"/>
+<rect x="23" y="18" width="9" height="1" fill="#f16363"/>
+<rect x="0" y="19" width="5" height="1" fill="#f16363"/>
+<rect x="5" y="19" width="1" height="1" fill="#b7c163"/>
+<rect x="6" y="19" width="16" height="1" fill="#63f163"/>
+<rect x="22" y="19" width="1" height="1" fill="#cbab63"/>
+<rect x="23" y="19" width="9" height="1" fill="#f16363"/>
+<rect x="0" y="20" width="4" height="1" fill="#f16363"/>
+<rect x="4" y="20" width="1" height="1" fill="#f06563"/>
+<rect x="5" y="20" width="1" height="1" fill="#d89863"/>
+<rect x="6" y="20" width="1" height="1" fill="#c8af63"/>
+<rect x="7" y="20" width="1" height="1" fill="#b5c263"/>
+<rect x="8" y="20" width="1" height="1" fill="#a1d363"/>
+<rect x="9" y="20" width="1" height="1" fill="#87e263"/>
+<rect x="10" y="20" width="1" height="1" fill="#6aef63"/>
+<rect x="11" y="20" width="11" height="1" fill="#63f163"/>
+<rect x="22" y="20" width="1" height="1" fill="#87e263"/>
+<rect x="23" y="20" width="1" height="1" fill="#f06663"/>
+<rect x="24" y="20" width="8" height="1" fill="#f16363"/>
+<rect x="0" y="21" width="10" height="1" fill="#f16363"/>
+<rect x="10" y="21" width="1" height="1" fill="#f06663"/>
+<rect x="11" y="21" width="1" height="1" fill="#e48363"/>
+<rect x="12" y="21" width="1" height="1" fill="#d59d63"/>
+<rect x="13" y="21" width="1" height="1" fill="#c4b363"/>
+<rect x="14" y="21" width="1" height="1" fill="#b2c563"/>
+<rect x="15" y="21" width="1" height="1" fill="#9cd663"/>
+<rect x="16" y="21" width="1" height="1" fill="#82e563"/>
+<rect x="17" y="21" width="1" height="1" fill="#66f063"/>
+<rect x="18" y="21" width="5" height="1" fill="#63f163"/>
+<rect x="23" y="21" width="1" height="1" fill="#cea763"/>
+<rect x="24" y="21" width="8" height="1" fill="#f16363"/>
+<rect x="0" y="22" width="17" height="1" fill="#f16363"/>
+<rect x="17" y="22" width="1" height="1" fill="#ee6a63"/>
+<rect x="18" y="22" width="1" height="1" fill="#e18963"/>
+<rect x="19" y="22" width="1" height="1" fill="#d2a163"/>
+<rect x="20" y="22" width="1" height="1" fill="#c1b663"/>
+<rect x="21" y="22" width="1" height="1" fill="#aec863"/>
+<rect x="22" y="22" width="1" height="1" fill="#97d963"/>
+<rect x="23" y="22" width="1" height="1" fill="#9fd463"/>
+<rect x="24" y="22" width="1" height="1" fill="#f06563"/>
+<rect x="25" y="22" width="7" height="1" fill="#f16363"/>
+<rect x="0" y="23" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="24" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="25" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="26" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="27" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="28" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="29" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="30" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="31" width="32" height="1" fill="#f16363"/>
+</g>
+<text x="20" y="303" font-size="16">32 × 32   /   case 429</text>
+<text x="265" y="32" font-weight="bold" font-size="20">Palette snap</text>
+<g transform="translate(265 48) scale(7)">
+<rect x="0" y="0" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="1" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="2" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="3" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="4" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="5" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="6" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="7" width="15" height="1" fill="#f16363"/>
+<rect x="15" y="7" width="2" height="1" fill="#63f163"/>
+<rect x="17" y="7" width="15" height="1" fill="#f16363"/>
+<rect x="0" y="8" width="14" height="1" fill="#f16363"/>
+<rect x="14" y="8" width="3" height="1" fill="#63f163"/>
+<rect x="17" y="8" width="15" height="1" fill="#f16363"/>
+<rect x="0" y="9" width="13" height="1" fill="#f16363"/>
+<rect x="13" y="9" width="5" height="1" fill="#63f163"/>
+<rect x="18" y="9" width="14" height="1" fill="#f16363"/>
+<rect x="0" y="10" width="13" height="1" fill="#f16363"/>
+<rect x="13" y="10" width="5" height="1" fill="#63f163"/>
+<rect x="18" y="10" width="14" height="1" fill="#f16363"/>
+<rect x="0" y="11" width="12" height="1" fill="#f16363"/>
+<rect x="12" y="11" width="6" height="1" fill="#63f163"/>
+<rect x="18" y="11" width="14" height="1" fill="#f16363"/>
+<rect x="0" y="12" width="11" height="1" fill="#f16363"/>
+<rect x="11" y="12" width="8" height="1" fill="#63f163"/>
+<rect x="19" y="12" width="13" height="1" fill="#f16363"/>
+<rect x="0" y="13" width="10" height="1" fill="#f16363"/>
+<rect x="10" y="13" width="9" height="1" fill="#63f163"/>
+<rect x="19" y="13" width="13" height="1" fill="#f16363"/>
+<rect x="0" y="14" width="9" height="1" fill="#f16363"/>
+<rect x="9" y="14" width="11" height="1" fill="#63f163"/>
+<rect x="20" y="14" width="12" height="1" fill="#f16363"/>
+<rect x="0" y="15" width="9" height="1" fill="#f16363"/>
+<rect x="9" y="15" width="11" height="1" fill="#63f163"/>
+<rect x="20" y="15" width="12" height="1" fill="#f16363"/>
+<rect x="0" y="16" width="8" height="1" fill="#f16363"/>
+<rect x="8" y="16" width="13" height="1" fill="#63f163"/>
+<rect x="21" y="16" width="11" height="1" fill="#f16363"/>
+<rect x="0" y="17" width="7" height="1" fill="#f16363"/>
+<rect x="7" y="17" width="14" height="1" fill="#63f163"/>
+<rect x="21" y="17" width="11" height="1" fill="#f16363"/>
+<rect x="0" y="18" width="6" height="1" fill="#f16363"/>
+<rect x="6" y="18" width="16" height="1" fill="#63f163"/>
+<rect x="22" y="18" width="10" height="1" fill="#f16363"/>
+<rect x="0" y="19" width="5" height="1" fill="#f16363"/>
+<rect x="5" y="19" width="17" height="1" fill="#63f163"/>
+<rect x="22" y="19" width="10" height="1" fill="#f16363"/>
+<rect x="0" y="20" width="7" height="1" fill="#f16363"/>
+<rect x="7" y="20" width="16" height="1" fill="#63f163"/>
+<rect x="23" y="20" width="9" height="1" fill="#f16363"/>
+<rect x="0" y="21" width="14" height="1" fill="#f16363"/>
+<rect x="14" y="21" width="9" height="1" fill="#63f163"/>
+<rect x="23" y="21" width="9" height="1" fill="#f16363"/>
+<rect x="0" y="22" width="21" height="1" fill="#f16363"/>
+<rect x="21" y="22" width="3" height="1" fill="#63f163"/>
+<rect x="24" y="22" width="8" height="1" fill="#f16363"/>
+<rect x="0" y="23" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="24" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="25" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="26" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="27" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="28" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="29" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="30" width="32" height="1" fill="#f16363"/>
+<rect x="0" y="31" width="32" height="1" fill="#f16363"/>
+<path d="M4.9296875 20.171875 L15.953125 6.23046875 M15.953125 6.23046875 L24.0546875 22.98046875 M24.0546875 22.98046875 L4.9296875 20.171875" stroke="#152333" fill="none" stroke-width=".16"/>
+</g>
+<text x="265" y="303" font-size="16">0.225 px mean error</text>
+<text x="510" y="32" font-weight="bold" font-size="20">Midpoint</text>
+<g transform="translate(510 48) scale(7)">
+<g fill-rule="evenodd"><path id="p2-1" fill="#f16363" d="M 15.500 7 L 15 7.500 L 14.500 8 L 14 8.500 L 13.500 9 L 13 9.500 L 13 10.500 L 12.500 11 L 12 11.500 L 11.500 12 L 11 12.500 L 10.500 13 L 10 13.500 L 9.500 14 L 9 14.500 L 9 15.500 L 8.500 16 L 8 16.500 L 7.500 17 L 7 17.500 L 6.500 18 L 6 18.500 L 5.500 19 L 5 19.500 L 5.500 20 L 6.500 20 L 7 20.500 L 7.500 21 L 8.500 21 L 9.500 21 L 10.500 21 L 11.500 21 L 12.500 21 L 13.500 21 L 14 21.500 L 14.500 22 L 15.500 22 L 16.500 22 L 17.500 22 L 18.500 22 L 19.500 22 L 20.500 22 L 21 22.500 L 21.500 23 L 22.500 23 L 23.500 23 L 24 22.500 L 23.500 22 L 23 21.500 L 23 20.500 L 22.500 20 L 22 19.500 L 22 18.500 L 21.500 18 L 21 17.500 L 21 16.500 L 20.500 16 L 20 15.500 L 20 14.500 L 19.500 14 L 19 13.500 L 19 12.500 L 18.500 12 L 18 11.500 L 18 10.500 L 18 9.500 L 17.500 9 L 17 8.500 L 17 7.500 L 16.500 7 Z M 0.500 0 L 1 0 L 1.500 0 L 2 0 L 2.500 0 L 3 0 L 3.500 0 L 4 0 L 4.500 0 L 5 0 L 5.500 0 L 6 0 L 6.500 0 L 7 0 L 7.500 0 L 8 0 L 8.500 0 L 9 0 L 9.500 0 L 10 0 L 10.500 0 L 11 0 L 11.500 0 L 12 0 L 12.500 0 L 13 0 L 13.500 0 L 14 0 L 14.500 0 L 15 0 L 15.500 0 L 16 0 L 16.500 0 L 17 0 L 17.500 0 L 18 0 L 18.500 0 L 19 0 L 19.500 0 L 20 0 L 20.500 0 L 21 0 L 21.500 0 L 22 0 L 22.500 0 L 23 0 L 23.500 0 L 24 0 L 24.500 0 L 25 0 L 25.500 0 L 26 0 L 26.500 0 L 27 0 L 27.500 0 L 28 0 L 28.500 0 L 29 0 L 29.500 0 L 30 0 L 30.500 0 L 31 0 L 31.500 0 L 32 0 L 32 0.500 L 32 1 L 32 1.500 L 32 2 L 32 2.500 L 32 3 L 32 3.500 L 32 4 L 32 4.500 L 32 5 L 32 5.500 L 32 6 L 32 6.500 L 32 7 L 32 7.500 L 32 8 L 32 8.500 L 32 9 L 32 9.500 L 32 10 L 32 10.500 L 32 11 L 32 11.500 L 32 12 L 32 12.500 L 32 13 L 32 13.500 L 32 14 L 32 14.500 L 32 15 L 32 15.500 L 32 16 L 32 16.500 L 32 17 L 32 17.500 L 32 18 L 32 18.500 L 32 19 L 32 19.500 L 32 20 L 32 20.500 L 32 21 L 32 21.500 L 32 22 L 32 22.500 L 32 23 L 32 23.500 L 32 24 L 32 24.500 L 32 25 L 32 25.500 L 32 26 L 32 26.500 L 32 27 L 32 27.500 L 32 28 L 32 28.500 L 32 29 L 32 29.500 L 32 30 L 32 30.500 L 32 31 L 32 31.500 L 32 32 L 31.500 32 L 31 32 L 30.500 32 L 30 32 L 29.500 32 L 29 32 L 28.500 32 L 28 32 L 27.500 32 L 27 32 L 26.500 32 L 26 32 L 25.500 32 L 25 32 L 24.500 32 L 24 32 L 23.500 32 L 23 32 L 22.500 32 L 22 32 L 21.500 32 L 21 32 L 20.500 32 L 20 32 L 19.500 32 L 19 32 L 18.500 32 L 18 32 L 17.500 32 L 17 32 L 16.500 32 L 16 32 L 15.500 32 L 15 32 L 14.500 32 L 14 32 L 13.500 32 L 13 32 L 12.500 32 L 12 32 L 11.500 32 L 11 32 L 10.500 32 L 10 32 L 9.500 32 L 9 32 L 8.500 32 L 8 32 L 7.500 32 L 7 32 L 6.500 32 L 6 32 L 5.500 32 L 5 32 L 4.500 32 L 4 32 L 3.500 32 L 3 32 L 2.500 32 L 2 32 L 1.500 32 L 1 32 L 0.500 32 L 0 32 L 0 31.500 L 0 31 L 0 30.500 L 0 30 L 0 29.500 L 0 29 L 0 28.500 L 0 28 L 0 27.500 L 0 27 L 0 26.500 L 0 26 L 0 25.500 L 0 25 L 0 24.500 L 0 24 L 0 23.500 L 0 23 L 0 22.500 L 0 22 L 0 21.500 L 0 21 L 0 20.500 L 0 20 L 0 19.500 L 0 19 L 0 18.500 L 0 18 L 0 17.500 L 0 17 L 0 16.500 L 0 16 L 0 15.500 L 0 15 L 0 14.500 L 0 14 L 0 13.500 L 0 13 L 0 12.500 L 0 12 L 0 11.500 L 0 11 L 0 10.500 L 0 10 L 0 9.500 L 0 9 L 0 8.500 L 0 8 L 0 7.500 L 0 7 L 0 6.500 L 0 6 L 0 5.500 L 0 5 L 0 4.500 L 0 4 L 0 3.500 L 0 3 L 0 2.500 L 0 2 L 0 1.500 L 0 1 L 0 0.500 L 0 0 Z "/><path id="p2-2" fill="#63f163" d="M 15.500 7 L 16.500 7 L 17 7.500 L 17 8.500 L 17.500 9 L 18 9.500 L 18 10.500 L 18 11.500 L 18.500 12 L 19 12.500 L 19 13.500 L 19.500 14 L 20 14.500 L 20 15.500 L 20.500 16 L 21 16.500 L 21 17.500 L 21.500 18 L 22 18.500 L 22 19.500 L 22.500 20 L 23 20.500 L 23 21.500 L 23.500 22 L 24 22.500 L 23.500 23 L 22.500 23 L 21.500 23 L 21 22.500 L 20.500 22 L 19.500 22 L 18.500 22 L 17.500 22 L 16.500 22 L 15.500 22 L 14.500 22 L 14 21.500 L 13.500 21 L 12.500 21 L 11.500 21 L 10.500 21 L 9.500 21 L 8.500 21 L 7.500 21 L 7 20.500 L 6.500 20 L 5.500 20 L 5 19.500 L 5.500 19 L 6 18.500 L 6.500 18 L 7 17.500 L 7.500 17 L 8 16.500 L 8.500 16 L 9 15.500 L 9 14.500 L 9.500 14 L 10 13.500 L 10.500 13 L 11 12.500 L 11.500 12 L 12 11.500 L 12.500 11 L 13 10.500 L 13 9.500 L 13.500 9 L 14 8.500 L 14.500 8 L 15 7.500 Z "/></g>
+<path d="M4.9296875 20.171875 L15.953125 6.23046875 M15.953125 6.23046875 L24.0546875 22.98046875 M24.0546875 22.98046875 L4.9296875 20.171875" stroke="#152333" fill="none" stroke-width=".16"/>
+</g>
+<text x="510" y="303" font-size="16">0.185 px mean error</text>
+<text x="755" y="32" font-weight="bold" font-size="20">Coverage</text>
+<g transform="translate(755 48) scale(7)">
+<g fill-rule="evenodd"><path id="p3-1" fill="#f16363" d="M 15.500 6.802 L 15 7.500 L 14.500 8.070 L 14 8.500 L 13.500 9.331 L 13.367 9.500 L 12.573 10.500 L 12.500 10.596 L 11.789 11.500 L 11.500 11.859 L 10.995 12.500 L 10.500 13.128 L 10.203 13.500 L 9.500 14.391 L 9.414 14.500 L 8.625 15.500 L 8.500 15.656 L 7.833 16.500 L 7.500 16.922 L 7.042 17.500 L 6.500 18 L 6.250 18.500 L 5.500 19 L 5.461 19.500 L 5.500 20 L 6.500 20 L 7 20.500 L 7.500 20.552 L 8.500 20.695 L 9.500 20.844 L 10.500 20.987 L 11.500 21.135 L 12.500 21.281 L 13.500 21.432 L 14 21.500 L 14.500 21.573 L 15.500 21.727 L 16.500 21.870 L 17.500 22.016 L 18.500 22.167 L 19.500 22.307 L 20.500 22.458 L 21 22.500 L 21.500 22.604 L 22.500 23 L 23.500 23 L 24 22.500 L 23.500 22 L 23.344 21.500 L 22.852 20.500 L 22.500 20 L 22.375 19.500 L 21.885 18.500 L 21.500 17.701 L 21.406 17.500 L 20.919 16.500 L 20.500 15.630 L 20.438 15.500 L 19.953 14.500 L 19.500 13.568 L 19.469 13.500 L 18.984 12.500 L 18.500 12 L 18.499 11.500 L 18.023 10.500 L 17.531 9.500 L 17.500 9.427 L 17 8.500 L 17 7.500 L 16.500 7.359 Z M 0.500 0 L 1 0 L 1.500 0 L 2 0 L 2.500 0 L 3 0 L 3.500 0 L 4 0 L 4.500 0 L 5 0 L 5.500 0 L 6 0 L 6.500 0 L 7 0 L 7.500 0 L 8 0 L 8.500 0 L 9 0 L 9.500 0 L 10 0 L 10.500 0 L 11 0 L 11.500 0 L 12 0 L 12.500 0 L 13 0 L 13.500 0 L 14 0 L 14.500 0 L 15 0 L 15.500 0 L 16 0 L 16.500 0 L 17 0 L 17.500 0 L 18 0 L 18.500 0 L 19 0 L 19.500 0 L 20 0 L 20.500 0 L 21 0 L 21.500 0 L 22 0 L 22.500 0 L 23 0 L 23.500 0 L 24 0 L 24.500 0 L 25 0 L 25.500 0 L 26 0 L 26.500 0 L 27 0 L 27.500 0 L 28 0 L 28.500 0 L 29 0 L 29.500 0 L 30 0 L 30.500 0 L 31 0 L 31.500 0 L 32 0 L 32 0.500 L 32 1 L 32 1.500 L 32 2 L 32 2.500 L 32 3 L 32 3.500 L 32 4 L 32 4.500 L 32 5 L 32 5.500 L 32 6 L 32 6.500 L 32 7 L 32 7.500 L 32 8 L 32 8.500 L 32 9 L 32 9.500 L 32 10 L 32 10.500 L 32 11 L 32 11.500 L 32 12 L 32 12.500 L 32 13 L 32 13.500 L 32 14 L 32 14.500 L 32 15 L 32 15.500 L 32 16 L 32 16.500 L 32 17 L 32 17.500 L 32 18 L 32 18.500 L 32 19 L 32 19.500 L 32 20 L 32 20.500 L 32 21 L 32 21.500 L 32 22 L 32 22.500 L 32 23 L 32 23.500 L 32 24 L 32 24.500 L 32 25 L 32 25.500 L 32 26 L 32 26.500 L 32 27 L 32 27.500 L 32 28 L 32 28.500 L 32 29 L 32 29.500 L 32 30 L 32 30.500 L 32 31 L 32 31.500 L 32 32 L 31.500 32 L 31 32 L 30.500 32 L 30 32 L 29.500 32 L 29 32 L 28.500 32 L 28 32 L 27.500 32 L 27 32 L 26.500 32 L 26 32 L 25.500 32 L 25 32 L 24.500 32 L 24 32 L 23.500 32 L 23 32 L 22.500 32 L 22 32 L 21.500 32 L 21 32 L 20.500 32 L 20 32 L 19.500 32 L 19 32 L 18.500 32 L 18 32 L 17.500 32 L 17 32 L 16.500 32 L 16 32 L 15.500 32 L 15 32 L 14.500 32 L 14 32 L 13.500 32 L 13 32 L 12.500 32 L 12 32 L 11.500 32 L 11 32 L 10.500 32 L 10 32 L 9.500 32 L 9 32 L 8.500 32 L 8 32 L 7.500 32 L 7 32 L 6.500 32 L 6 32 L 5.500 32 L 5 32 L 4.500 32 L 4 32 L 3.500 32 L 3 32 L 2.500 32 L 2 32 L 1.500 32 L 1 32 L 0.500 32 L 0 32 L 0 31.500 L 0 31 L 0 30.500 L 0 30 L 0 29.500 L 0 29 L 0 28.500 L 0 28 L 0 27.500 L 0 27 L 0 26.500 L 0 26 L 0 25.500 L 0 25 L 0 24.500 L 0 24 L 0 23.500 L 0 23 L 0 22.500 L 0 22 L 0 21.500 L 0 21 L 0 20.500 L 0 20 L 0 19.500 L 0 19 L 0 18.500 L 0 18 L 0 17.500 L 0 17 L 0 16.500 L 0 16 L 0 15.500 L 0 15 L 0 14.500 L 0 14 L 0 13.500 L 0 13 L 0 12.500 L 0 12 L 0 11.500 L 0 11 L 0 10.500 L 0 10 L 0 9.500 L 0 9 L 0 8.500 L 0 8 L 0 7.500 L 0 7 L 0 6.500 L 0 6 L 0 5.500 L 0 5 L 0 4.500 L 0 4 L 0 3.500 L 0 3 L 0 2.500 L 0 2 L 0 1.500 L 0 1 L 0 0.500 L 0 0 Z "/><path id="p3-2" fill="#63f163" d="M 15.500 6.802 L 16.500 7.359 L 17 7.500 L 17 8.500 L 17.500 9.427 L 17.531 9.500 L 18.023 10.500 L 18.499 11.500 L 18.500 12 L 18.984 12.500 L 19.469 13.500 L 19.500 13.568 L 19.953 14.500 L 20.438 15.500 L 20.500 15.630 L 20.919 16.500 L 21.406 17.500 L 21.500 17.701 L 21.885 18.500 L 22.375 19.500 L 22.500 20 L 22.852 20.500 L 23.344 21.500 L 23.500 22 L 24 22.500 L 23.500 23 L 22.500 23 L 21.500 22.604 L 21 22.500 L 20.500 22.458 L 19.500 22.307 L 18.500 22.167 L 17.500 22.016 L 16.500 21.870 L 15.500 21.727 L 14.500 21.573 L 14 21.500 L 13.500 21.432 L 12.500 21.281 L 11.500 21.135 L 10.500 20.987 L 9.500 20.844 L 8.500 20.695 L 7.500 20.552 L 7 20.500 L 6.500 20 L 5.500 20 L 5.461 19.500 L 5.500 19 L 6.250 18.500 L 6.500 18 L 7.042 17.500 L 7.500 16.922 L 7.833 16.500 L 8.500 15.656 L 8.625 15.500 L 9.414 14.500 L 9.500 14.391 L 10.203 13.500 L 10.500 13.128 L 10.995 12.500 L 11.500 11.859 L 11.789 11.500 L 12.500 10.596 L 12.573 10.500 L 13.367 9.500 L 13.500 9.331 L 14 8.500 L 14.500 8.070 L 15 7.500 Z "/></g>
+<path d="M4.9296875 20.171875 L15.953125 6.23046875 M15.953125 6.23046875 L24.0546875 22.98046875 M24.0546875 22.98046875 L4.9296875 20.171875" stroke="#152333" fill="none" stroke-width=".16"/>
+</g>
+<text x="755" y="303" font-size="16">0.046 px mean error</text>
+</svg>
