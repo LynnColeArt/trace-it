@@ -149,6 +149,16 @@ surface boundaries to prevent derivatives across depth jumps. Run
 invisible in RGB. Enabling the option fetches a pinned Relief revision.
 Ordinary builds use no external packages.
 
+## Recover thin strokes
+
+[T9](docs/strokes.md) is available on main after v0.2.0. Recover editable
+centerlines from an existing face mask or from a bitmap with known ink
+and paper colors. The latter uses fractional coverage to recover some
+strokes lost during palette snapping. Run `zig build strokes -- 1199`
+to compare the two SVGs under `zig-out/strokes/`.
+
+![Blurred strips, binary fits and coverage fits](docs/strokes/comparison.svg)
+
 ## Compare object groupings
 
 [T3](docs/grouping.md) tests alternative identities for same-color faces,
