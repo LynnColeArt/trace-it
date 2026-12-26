@@ -85,6 +85,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "sampling", .path = "bench/sampling.zig", .description = "Measure palette recovery or replay one case by ID" },
         .{ .name = "appearance", .path = "bench/appearance.zig", .description = "Compare opaque paint models or replay one case by ID" },
         .{ .name = "palette", .path = "bench/palette.zig", .description = "Compare palette discovery on R1 inputs or replay one ID" },
+        .{ .name = "segmentation", .path = "bench/segmentation.zig", .description = "Compare regional paint fits with T7 plus R1" },
     }) |tool| {
         const costs = b.addExecutable(.{
             .name = tool.name,

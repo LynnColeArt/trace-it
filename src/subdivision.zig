@@ -160,6 +160,16 @@ fn collect(a: Allocator, tmp: Allocator, b: Builder, faces: []Face) ![]const Wal
 /// All colors, including black and the frame's color, are ordinary ink.
 /// The returned subdivision borrows neither the bitmap nor scratch storage.
 pub fn trace(persistent: Allocator, scratch: Allocator, im: Image) !Subdivision {
+    return build(persistent, scratch, im, null);
+}
+
+/// Segment by packed RGB indices, then assign display colors. Distinct
+/// models may share the same display color without losing their boundary.
+pub fn traceIndexed(persistent: Allocator, scratch: Allocator, im: Image, colors: []const RGB) !Subdivision {
+    return build(persistent, scratch, im, colors);
+}
+
+fn build(persistent: Allocator, scratch: Allocator, im: Image, colors: ?[]const RGB) !Subdivision {
     var work = std.heap.ArenaAllocator.init(scratch);
     defer work.deinit();
     const tmp = work.allocator();
@@ -173,7 +183,13 @@ pub fn trace(persistent: Allocator, scratch: Allocator, im: Image) !Subdivision 
     const a = arena.allocator();
     const faces = try a.alloc(Face, labels.count + 1);
     @memset(faces, .{});
-    for (labels.runs) |run| faces[run.face].color = run.color;
+    for (labels.runs) |run| {
+        if (colors) |inks| {
+            const id = std.mem.readInt(u24, &run.color, .big);
+            if (id >= inks.len) return error.InvalidIndex;
+            faces[run.face].color = inks[id];
+        } else faces[run.face].color = run.color;
+    }
     var b = Builder{ .vertices = try a.alloc(Vertex, size.vertices), .edges = try a.alloc(HalfEdge, size.edges) };
     _ = sweep(labels, im.width, rows, north, &b);
     std.debug.assert(b.vertex_count == size.vertices and b.edge_count == size.edges);
