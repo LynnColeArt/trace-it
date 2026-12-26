@@ -299,3 +299,22 @@ pub fn writeSampled(w: *Writer, result: *const sampling.Result, mode: sampling.M
     }
     try w.writeAll(footer);
 }
+
+/// Write only accepted strokes, one independently editable path per chain.
+/// Ink is sRGB. Keep declined components as fills in the calling application.
+pub fn writeStrokes(w: *Writer, result: *const @import("strokes.zig").Result, ink: sub.RGB) !void {
+    try w.print(header, .{ result.width, result.height, result.width, result.height });
+    for (result.components, 0..) |component, i| {
+        if (component.method == .declined) continue;
+        const cap = if (component.method == .straight) "butt" else "round";
+        try w.print("<g id=\"stroke-{d}\" fill=\"none\" stroke=\"#{x}\" stroke-width=\"{d:.4}\" stroke-linecap=\"{s}\" stroke-linejoin=\"round\">\n", .{ i + 1, &ink, component.width, cap });
+        for (component.paths, 0..) |path, j| {
+            try w.print("<path id=\"stroke-{d}-{d}\" d=\"", .{ i + 1, j + 1 });
+            for (path.points, 0..) |p, k| try w.print("{s}{d:.4} {d:.4} ", .{ if (k == 0) "M" else "L", p.x, p.y });
+            if (path.closed) try w.writeByte('Z');
+            try w.writeAll(end_path);
+        }
+        try w.writeAll("</g>\n");
+    }
+    try w.writeAll(footer);
+}

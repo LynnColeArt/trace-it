@@ -3,6 +3,7 @@ pub const order = @import("order.zig");
 pub const sampling = @import("sampling.zig");
 pub const palette = @import("palette.zig");
 pub const segmentation = @import("segmentation.zig");
+pub const strokes = @import("strokes.zig");
 pub const appearance = @import("appearance.zig");
 pub const opacity = @import("opacity.zig");
 pub const scene = @import("scene.zig");
@@ -16,6 +17,7 @@ test {
     _ = sampling;
     _ = palette;
     _ = segmentation;
+    _ = strokes;
     _ = appearance;
     _ = opacity;
     _ = scene;
