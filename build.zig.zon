@@ -3,5 +3,12 @@
     .fingerprint = 0xa3ba5b1497c783dc,
     .version = "0.1.0",
     .minimum_zig_version = "0.16.0",
+    .dependencies = .{
+        .relief = .{
+            .url = "https://codeload.github.com/LynnColeArt/relief/tar.gz/11ec40b87e97e5c9df9f64267f0b655c2355f19b",
+            .hash = "relief-0.1.0-V8hZVdOoDwHn0hsSFhb7j7kHpszK-1cW0SE4vHx9iHMy",
+            .lazy = true,
+        },
+    },
     .paths = .{ "build.zig", "build.zig.zon", "src", "examples", "LICENSE", "bench", "README.md", "docs" },
 }

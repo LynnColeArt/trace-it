@@ -24,6 +24,33 @@ pub fn build(b: *std.Build) void {
 
     const tests = b.step("test", "Run library and reference tests");
     tests.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = library })).step);
+    if (b.option(bool, "relief", "Enable the pinned Relief geometry experiment") orelse false) {
+        if (b.lazyDependency("relief", .{ .target = target, .optimize = optimize })) |dep| {
+            const bridge = b.addModule("trace_it_relief", .{
+                .root_source_file = b.path("src/relief.zig"),
+                .target = target,
+                .optimize = optimize,
+                .imports = &.{
+                    .{ .name = "trace_it", .module = library },
+                    .{ .name = "relief", .module = dep.module("relief") },
+                },
+            });
+            tests.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = bridge })).step);
+            const experiment = b.createModule(.{
+                .root_source_file = b.path("bench/relief.zig"),
+                .target = target,
+                .optimize = optimize,
+                .imports = &.{
+                    .{ .name = "trace_it", .module = library },
+                    .{ .name = "bridge", .module = bridge },
+                },
+            });
+            tests.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = experiment })).step);
+            const trial = b.addRunArtifact(b.addExecutable(.{ .name = "relief", .root_module = experiment }));
+            if (b.args) |args| trial.addArgs(args);
+            b.step("relief", "Compare inferred and explicit surface cuts").dependOn(&trial.step);
+        }
+    }
     const reference = b.createModule(.{
         .root_source_file = b.path("bench/atlas.zig"),
         .target = target,
