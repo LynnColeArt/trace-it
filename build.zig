@@ -55,6 +55,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "grouping", .path = "bench/grouping.zig", .description = "Compare area and junction cues on the same visible faces" },
         .{ .name = "fit", .path = "bench/fit.zig", .description = "Compare certified SVG fits under zig-out/fit" },
         .{ .name = "edits", .path = "bench/edits.zig", .description = "Run paired deletion and translation trials and export SVG layers" },
+        .{ .name = "sampling", .path = "bench/sampling.zig", .description = "Measure palette recovery or replay one case by ID" },
     }) |tool| {
         const costs = b.addExecutable(.{
             .name = tool.name,
@@ -65,6 +66,8 @@ pub fn build(b: *std.Build) void {
                 .imports = &.{.{ .name = "trace_it", .module = library }},
             }),
         });
-        b.step(tool.name, tool.description).dependOn(&b.addRunArtifact(costs).step);
+        const runner = b.addRunArtifact(costs);
+        if (b.args) |args| runner.addArgs(args);
+        b.step(tool.name, tool.description).dependOn(&runner.step);
     }
 }
