@@ -2,7 +2,7 @@
 
 **Status** · [R1](sampling.md), [R2](appearance.md) and [R3](relief.md) are available as opt-in experiments.
 
-[T0](atlas-01.md), [T1](order.md), [T2](subdivision.md), [T3](grouping.md), [T4](fit.md), [T5](scene.md) and [T6](release-0.1.0.md) are implemented. The [research guide](research.md)
+[T0](atlas-01.md), [T1](order.md), [T2](subdivision.md), [T3](grouping.md), [T4](fit.md), [T5](scene.md), [T6](release-0.1.0.md) and [T7](palette.md) are implemented. The [research guide](research.md)
 contains the derivation and the [evaluation protocol](evaluation.md) defines
 the reference cases and acceptance checks.
 
@@ -58,6 +58,7 @@ trace must survive a move or deletion as well as the initial render.
 | T5 | T3, T4 | Completed scene and edit benchmark | Does editing improve without altering visible evidence? |
 | T6 | T5 | Public Zig package and reproducibility report | Is the supported domain useful and documented? |
 | R1–R3 | See below | Separate research reports | Which assumptions can we relax? |
+| T7 | T2, R1 | [Palette discovery and quantization](palette.md) | Can we reduce colors while preserving the source inks? |
 
 T2 and T4 can proceed even if object recovery stalls. The fallback is always
 the exact visible subdivision. Failure to establish layering blocks a claim

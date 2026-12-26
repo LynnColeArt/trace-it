@@ -94,6 +94,23 @@ four-connected faces with shared edges and oriented boundary walks.
 Run `zig build subdivision-costs -Doptimize=ReleaseSafe` for the fragmentation
 benchmark.
 
+## Discover a palette
+
+[T7](docs/palette.md) discovers up to 16 colors by default and preserves
+every observed color when it fits that budget. In a checkout of main, use
+the quantized image with the existing tracer.
+
+```zig
+var q = try trace_it.palette.quantize(a, a, image, .{ .max_colors = 8 });
+defer q.deinit();
+var model = try trace_it.trace(a, a, q.image(), .{});
+defer model.deinit();
+```
+
+For antialiased artwork, try `.source = .interior` with
+`palette.discover` and pass the resulting colors alongside the original
+pixels to R1. Run `zig build palette -- 446` to compare both approaches.
+
 ## Recover antialiased edges
 
 With a known palette, [R1](docs/sampling.md) estimates subpixel crossings
