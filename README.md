@@ -111,6 +111,14 @@ a color change as a new region. The optional fitter accepts a whole image
 or a list of visible pixels. Run `zig build appearance -Doptimize=ReleaseSafe -- 772`
 to inspect a radial example. The default tracer still uses flat colors.
 
+## Compute surface normals with Relief
+
+[The R3 experiment](docs/relief.md) uses optional calibrated heights and
+surface boundaries to prevent derivatives across depth jumps. Run
+`zig build relief -Drelief=true -Doptimize=ReleaseSafe -- 105` for a step
+invisible in RGB. Enabling the option fetches a pinned Relief revision.
+Ordinary builds use no external packages.
+
 ## Compare object groupings
 
 [T3](docs/grouping.md) tests alternative identities for same-color faces,

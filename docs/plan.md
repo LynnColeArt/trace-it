@@ -1,6 +1,6 @@
 # Research and implementation plan
 
-**Status** · [R1](sampling.md) and [R2](appearance.md) are available as opt-in experiments.
+**Status** · [R1](sampling.md), [R2](appearance.md) and [R3](relief.md) are available as opt-in experiments.
 
 [T0](atlas-01.md), [T1](order.md), [T2](subdivision.md), [T3](grouping.md), [T4](fit.md), [T5](scene.md) and [T6](release-0.1.0.md) are implemented. The [research guide](research.md)
 contains the derivation and the [evaluation protocol](evaluation.md) defines
@@ -212,7 +212,7 @@ count and curve subdivision depth by work units, never by elapsed time.
   boundaries at constant depth. Treat transparency as a separate inverse
   problem with explicit compositing assumptions. Report multiple equivalent
   explanations.
-- **R3 · Relief, after T5.** Begin with known synthetic heights and explicit
+- **[R3 · Relief](relief.md), implemented after T5.** Begin with known synthetic heights and explicit
   cuts. Compare normals with and without the cuts, then replace known cuts
   with inferred ones. Only test single-image height hypotheses against
   controlled lighting and albedo alternatives. Retain the RGB-only baseline
