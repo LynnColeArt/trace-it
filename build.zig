@@ -56,6 +56,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "fit", .path = "bench/fit.zig", .description = "Compare certified SVG fits under zig-out/fit" },
         .{ .name = "edits", .path = "bench/edits.zig", .description = "Run paired deletion and translation trials and export SVG layers" },
         .{ .name = "sampling", .path = "bench/sampling.zig", .description = "Measure palette recovery or replay one case by ID" },
+        .{ .name = "appearance", .path = "bench/appearance.zig", .description = "Compare opaque paint models or replay one case by ID" },
     }) |tool| {
         const costs = b.addExecutable(.{
             .name = tool.name,

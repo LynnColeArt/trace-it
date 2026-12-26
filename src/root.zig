@@ -1,6 +1,8 @@
 //! Deterministic bitmap tracing primitives.
 pub const order = @import("order.zig");
 pub const sampling = @import("sampling.zig");
+pub const appearance = @import("appearance.zig");
+pub const opacity = @import("opacity.zig");
 pub const scene = @import("scene.zig");
 pub const svg = @import("svg.zig");
 pub const fit = @import("fit.zig");
@@ -10,6 +12,8 @@ pub const subdivision = @import("subdivision.zig");
 test {
     _ = order;
     _ = sampling;
+    _ = appearance;
+    _ = opacity;
     _ = scene;
     _ = svg;
     _ = fit;
