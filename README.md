@@ -8,6 +8,10 @@ deterministic algorithms with no trained models or external dependencies.
 **[Download v0.1.0 for Linux x86-64](https://github.com/LynnColeArt/trace-it/releases/tag/v0.1.0)**
 · [Release report](docs/release-0.1.0.md) · [MIT license](LICENSE)
 
+The 0.2.0 source includes [unified segmentation](docs/segmentation.md).
+See the [Linux package notes](docs/release-0.2.0.md) for offline setup.
+The v0.1.0 download predates R1–R3 and T7–T8.
+
 ## Try it
 
 From the extracted package, run the included static Linux example and open
@@ -110,6 +114,17 @@ defer model.deinit();
 For antialiased artwork, try `.source = .interior` with
 `palette.discover` and pass the resulting colors alongside the original
 pixels to R1. Run `zig build palette -- 446` to compare both approaches.
+
+## Segment shaded artwork
+
+[T8](docs/segmentation.md) fits affine and radial paints inside connected
+regions and estimates subpixel crossings where neighboring paints meet.
+Use `trace_it.segmentation.segment(a, a, image, .{})` on sRGB8. The
+returned geometry works with `svg.writeSampled` for a flat preview.
+Use `result.fill(face_id)` for the spatially varying paint.
+Run `zig build segmentation -- 64` for the ramp example.
+
+![T8 regional paint and edge comparison](docs/segmentation/comparison.svg)
 
 ## Recover antialiased edges
 
