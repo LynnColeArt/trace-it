@@ -210,6 +210,26 @@ fn removable(bits: u8, d: u3) bool {
     // One foreground arc on the ring. Recheck after every deletion.
     return @popCount(bits & ~std.math.rotl(u8, bits, 1)) == 1;
 }
+fn hasBlock(g: Grid, pixels: []const usize) bool {
+    for (pixels) |p| {
+        const i = g.pos(p);
+        if (g.mask[i] != 0 and g.mask[i + 1] != 0 and g.mask[i + g.stride] != 0 and g.mask[i + g.stride + 1] != 0) return true;
+    }
+    return false;
+}
+
+// When the support is already a pixel graph, require a simple open chain
+// before replacing it with a line. Even a one-pixel spur has a junction.
+fn openChain(g: Grid, pixels: []const usize) bool {
+    var ends: usize = 0;
+    for (pixels) |p| switch (@popCount(g.links(g.pos(p)))) {
+        1 => ends += 1,
+        2 => {},
+        else => return false,
+    };
+    return ends == 2;
+}
+
 fn thin(g: Grid, pixels: []const usize, candidates: []usize) bool {
     for (0..4) |_| {
         var changed = false;
@@ -231,11 +251,7 @@ fn thin(g: Grid, pixels: []const usize, candidates: []usize) bool {
         }
         if (!changed) break;
     }
-    for (pixels) |p| {
-        const i = g.pos(p);
-        if (g.mask[i] != 0 and g.mask[i + 1] != 0 and g.mask[i + g.stride] != 0 and g.mask[i + g.stride + 1] != 0) return false;
-    }
-    return true;
+    return !hasBlock(g, pixels);
 }
 
 // Maximal degree-two chains. Start at endpoints/junctions first and
@@ -261,8 +277,7 @@ fn walk(g: Grid, start: usize, dir: u3, points: *std.ArrayList(Point), tmp: Allo
 
 fn skeleton(a: Allocator, tmp: Allocator, g: Grid, pixels: []const usize, m: Mass, opts: Options) !Component {
     const declined = Component{ .pixels = pixels };
-    const candidates = try tmp.alloc(usize, pixels.len);
-    if (!thin(g, pixels, candidates)) return declined;
+
     var paths: std.ArrayList(Path) = .empty;
     var length: f64 = 0;
     var ends: usize = 0;
@@ -329,8 +344,16 @@ fn extract(a: Allocator, scratch: Allocator, w: usize, h: usize, weights: []cons
             const m = Mass.measure(pixels, weights, w);
             var local = std.heap.ArenaAllocator.init(scratch);
             defer local.deinit();
-            component = try straight(keep, g, pixels, weights, m, options) orelse
-                try skeleton(keep, local.allocator(), g, pixels, m, options);
+            const thick = hasBlock(g, pixels);
+            const line = if (thick or openChain(g, pixels))
+                try straight(keep, g, pixels, weights, m, options)
+            else
+                null;
+            if (line) |fit| {
+                component = fit;
+            } else if (!thick or thin(g, pixels, queue.items)) {
+                component = try skeleton(keep, local.allocator(), g, pixels, m, options);
+            }
         }
         try components.append(tmp, component);
     }
@@ -432,4 +455,24 @@ test "low-coverage sRGB stroke survives when nearest ink erases it, unrelated co
     var base = try recover(a, a, im, ink, .{});
     defer base.deinit();
     try testing.expectEqual(0, base.components.len);
+}
+
+test "a one-pixel arm survives on a long one-pixel bar" {
+    var r = try fixture(&.{ "......#......", "#############" });
+    defer r.deinit();
+    const c = r.components[0];
+    try testing.expectEqual(3, c.paths.len);
+    var length: f64 = 0;
+    for (c.paths) |p| length += p.length();
+    try testing.expectEqual(13, length);
+}
+
+test "a thick loop reduces to one cycle" {
+    var r = try fixture(&.{
+        "#########", "#########", "##.....##", "##.....##", "##.....##", "##.....##", "##.....##", "#########", "#########",
+    });
+    defer r.deinit();
+    const c = r.components[0];
+    try testing.expectEqual(1, c.paths.len);
+    try testing.expect(c.paths[0].closed);
 }
