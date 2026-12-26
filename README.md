@@ -5,12 +5,10 @@ finds visible regions, tests which stacking orders are possible under a
 convex model, and can complete an object behind an occluder. It uses
 deterministic algorithms with no trained models or external dependencies.
 
-**[Download v0.1.0 for Linux x86-64](https://github.com/LynnColeArt/trace-it/releases/tag/v0.1.0)**
-· [Release report](docs/release-0.1.0.md) · [MIT license](LICENSE)
+**[Download v0.2.0 for Linux x86-64](https://github.com/LynnColeArt/trace-it/releases/tag/v0.2.0)**
+· [Release report](docs/release-0.2.0.md) · [MIT license](LICENSE)
 
-The 0.2.0 source includes [unified segmentation](docs/segmentation.md).
-See the [Linux package notes](docs/release-0.2.0.md) for offline setup.
-The v0.1.0 download predates R1–R3 and T7–T8.
+The Linux release includes [unified segmentation](docs/segmentation.md).
 
 ## Try it
 
@@ -30,7 +28,7 @@ supply decoded pixels. No image decoder or command-line converter is included.
 From a Zig 0.16.0 project with a package manifest, run
 
 ```sh
-zig fetch --save=trace_it https://github.com/LynnColeArt/trace-it/releases/download/v0.1.0/trace-it-0.1.0-linux-x86_64.tar.gz
+zig fetch --save=trace_it https://github.com/LynnColeArt/trace-it/releases/download/v0.2.0/trace-it-0.2.0-linux-x86_64.tar.gz
 ```
 
 For offline use, extract the package under `vendor/trace-it` and add
@@ -62,7 +60,7 @@ pub fn convert(a: std.mem.Allocator, rgb: []const u8, width: usize,
 Stride is in bytes. The caller flushes the writer. Defaults keep visible
 faces separate. To try the hypothesis that all fragments of each color
 belong together, pass `.{ .identity = .by_color, .completion = .convex }`
-as the last argument to `trace`. See the [API and limits](docs/release-0.1.0.md)
+as the last argument to `trace`. See the [flat tracer API and limits](docs/release-0.1.0.md)
 before interpreting the result.
 
 ## Documentation
