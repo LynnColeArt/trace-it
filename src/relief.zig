@@ -27,7 +27,12 @@ pub const Cuts = struct {
     /// Borrows the masks until deinit. Relief handles the outer frame.
     pub fn domain(self: Cuts) geometry.Domain {
         const n = self.width * self.height;
-        return .{ .width = self.width, .height = self.height, .right = .{ .width = self.width, .height = self.height, .stride = self.width, .data = self.storage[0..n] }, .down = .{ .width = self.width, .height = self.height, .stride = self.width, .data = self.storage[n..] } };
+        return .{
+            .width = self.width,
+            .height = self.height,
+            .right = .{ .width = self.width, .height = self.height, .stride = self.width, .data = self.storage[0..n] },
+            .down = .{ .width = self.width, .height = self.height, .stride = self.width, .data = self.storage[n..] },
+        };
     }
 
     /// Treat every visible interior side as a proposed cut, once per twin pair.

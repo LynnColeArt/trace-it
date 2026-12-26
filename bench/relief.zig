@@ -20,7 +20,12 @@ fn field(a: Allocator, n: usize) !g.Field {
     return .{ .data = try a.alloc(f64, n * n), .width = n, .height = n, .stride = n };
 }
 fn workspace(a: Allocator, n: usize) !g.Normals {
-    return .{ .x = try field(a, n), .y = try field(a, n), .z = try field(a, n), .valid = .{ .data = try a.alloc(u8, n * n), .width = n, .height = n, .stride = n } };
+    return .{
+        .x = try field(a, n),
+        .y = try field(a, n),
+        .z = try field(a, n),
+        .valid = .{ .data = try a.alloc(u8, n * n), .width = n, .height = n, .stride = n },
+    };
 }
 fn heights(data: []const f64, n: usize) g.Height {
     return .{ .data = data, .width = n, .height = n, .stride = n };
@@ -34,7 +39,13 @@ const Trial = struct {
     jump: f64,
 
     fn init(id: usize) Trial {
-        return .{ .family = @enumFromInt(id / cases), .n = ([_]usize{ 32, 128, 512 })[id / 32 % 3], .rotation = id / 8 % 4, .shift = real(id / 2 % 4) / 4, .jump = if (id % 2 == 0) 0.25 else 4 };
+        return .{
+            .family = @enumFromInt(id / cases),
+            .n = ([_]usize{ 32, 128, 512 })[id / 32 % 3],
+            .rotation = id / 8 % 4,
+            .shift = real(id / 2 % 4) / 4,
+            .jump = if (id % 2 == 0) 0.25 else 4,
+        };
     }
 
     fn render(t: Trial, z: []f64, ids: []u32, rgb: []trace.subdivision.RGB) void {
@@ -129,7 +140,22 @@ fn run(w: *Writer, id: usize, io: ?std.Io) !void {
             .measured => inferred.domain(),
         };
         const r = try score(dom, heights(z, n), ids, out);
-        try w.print("{d},{s},{d},{d},{d:.2},{d:.2},{s},{d},{d},{d},{d},{d},{d:.9},{d:.9}\n", .{ id, @tagName(t.family), n, angles[t.rotation], t.shift, t.jump, @tagName(method), r.tp, r.fp, r.missed, r.tn, r.missing, r.mean, r.peak });
+        try w.print("{d},{s},{d},{d},{d:.2},{d:.2},{s},{d},{d},{d},{d},{d},{d:.9},{d:.9}\n", .{
+            id,
+            @tagName(t.family),
+            n,
+            angles[t.rotation],
+            t.shift,
+            t.jump,
+            @tagName(method),
+            r.tp,
+            r.fp,
+            r.missed,
+            r.tn,
+            r.missing,
+            r.mean,
+            r.peak,
+        });
         if (io != null) for (0..n * n) |i| {
             const intensity: u8 = @intFromFloat(@round(@min(255, angle(out, i) * 4)));
             const color = if (out.valid.data[i] == 0) [3]u8{ 25, 180, 225 } else [3]u8{ intensity, 0, 0 };
@@ -226,4 +252,45 @@ test "a cut removes the spurious tilt at a vertical step" {
     try std.testing.expectEqual(4, fixed.tp);
     try std.testing.expectEqual(0, fixed.missing);
     try std.testing.expect(fixed.peak < 1e-12);
+}
+
+test "one-pixel surface lacks an x stencil, including on backward fallback" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const ids = [_]u32{ 0, 0, 1, 0, 0 } ** 5;
+    const z = [_]f64{0} ** 25;
+    const cuts = try Cuts.fromLabels(a, 5, 5, &ids);
+    const out = try workspace(a, 5);
+    const result = try score(cuts.domain(), heights(&z, 5), &ids, out);
+    try std.testing.expectEqual(5, result.missing);
+    for (out.valid.data, 0..) |v, i| try std.testing.expectEqual(@intFromBool(i % 5 != 2), v);
+    try std.testing.expectEqual(90, result.peak);
+}
+
+test "frontal illumination cannot distinguish signs and offsets remain ambiguous" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var buffer: Writer.Allocating = .init(a);
+    try exposure(a, &buffer.writer);
+    var lines = std.mem.tokenizeScalar(u8, buffer.written(), '\n');
+    _ = lines.next();
+    var count: usize = 0;
+    while (lines.next()) |line| {
+        var fields = std.mem.splitScalar(u8, line, ',');
+        _ = fields.next();
+        const frontal = std.mem.eql(u8, fields.next().?, "0");
+        const truth = try std.fmt.parseInt(u8, fields.next().?, 10);
+        _ = fields.next();
+        for (0..4) |k| {
+            const residual = try std.fmt.parseInt(u64, fields.next().?, 10);
+            try std.testing.expectEqual(frontal or k / 2 == truth / 2, residual == 0);
+        }
+        const mask = try std.fmt.parseInt(u8, fields.next().?, 10);
+        const expected: u8 = if (frontal) 15 else if (truth < 2) 3 else 12;
+        try std.testing.expectEqual(expected, mask);
+        count += 1;
+    }
+    try std.testing.expectEqual(16, count);
 }
